@@ -253,6 +253,18 @@ The Stark-style window is plain HTML served by `hud.py` — no extra installs be
 - **Panic switch** — `pyautogui.FAILSAFE` is on: slam the mouse into a screen corner to abort automated input.
 - **Stays on the machine** — wake word, STT, the LLM and TTS all run locally; nothing is sent to a cloud API.
 
+### Window closing
+
+`close_window` resolves the spoken name (or uses the active window when no name is given), then:
+
+- No matching window, or a window with no title → "I don't see a window to close."
+- Title contains any entry from `PROTECTED_TITLES` — `powershell`, `command prompt`, `windows terminal`,
+  `visual studio code`, `jarvis` → "I won't close that one, it's protected."
+- Anything else → `w.close()`, a *polite* close: the app still gets to ask about unsaved work.
+
+The check is a plain substring test on the lowercased title, so "Windows PowerShell" is protected while
+"Notepad" is not.
+
 ## Adding a new ability
 
 1. Write a Python function that takes the action dict.
