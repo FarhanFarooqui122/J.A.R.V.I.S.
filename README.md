@@ -237,6 +237,19 @@ Anything not in the alias table is matched as a partial/fuzzy substring of the r
 
 "Keep scrolling" / auto-scroll runs the same notches on a background thread until `stop_scroll`.
 
+### Model loading
+
+`load_llm()` prefers the big model on the GPU and degrades in two steps:
+
+| Situation | What loads |
+| --- | --- |
+| CUDA available, 4-bit load succeeds | `Qwen2.5-3B-Instruct` in 4-bit NF4 (double quant, fp16 compute) on device 0 |
+| CUDA available, 4-bit load throws | `Qwen2.5-1.5B-Instruct` in fp16 on the GPU, after `torch.cuda.empty_cache()` |
+| No CUDA | `Qwen2.5-1.5B-Instruct` in fp32 on the CPU |
+
+It prints the path it took (`LLM: … (4-bit, GPU)` or `LLM: … (CPU)`), and the fallback message includes the
+exception, so a missing `bitsandbytes` is obvious from the console.
+
 ## HUD
 The Stark-style window is plain HTML served by `hud.py` — no extra installs beyond `psutil` (optional):
 
