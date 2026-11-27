@@ -1,10 +1,36 @@
 # J.A.R.V.I.S
 
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Platform Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#requirements)
+[![Runs Locally](https://img.shields.io/badge/Runs-100%25%20Local-2ea44f?style=for-the-badge)](#safety-and-privacy)
+
 A fully local, offline Jarvis-style voice assistant for Windows. Talk to your laptop and it opens apps, searches the web, controls windows, types for you, and answers questions — with a Tony Stark-style HUD.
 
 Everything runs on your machine: wake word, speech-to-text, the language model and text-to-speech. No audio or transcript ever leaves the PC.
 
-```
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [Run](#run)
+- [Example commands](#example-commands)
+- [Voice pipeline](#voice-pipeline)
+- [Supported actions](#supported-actions)
+- [Action payloads](#action-payloads)
+- [How replies are handled](#how-replies-are-handled)
+- [Project layout](#project-layout)
+- [Configuration](#configuration)
+- [HUD](#hud)
+- [Safety and privacy](#safety-and-privacy)
+- [Adding a new ability](#adding-a-new-ability)
+- [Adding a new action (deep dive)](docs/ADDING-ACTIONS.md)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Notes](#notes)
+
+```text
 microphone
    │
    ▼
