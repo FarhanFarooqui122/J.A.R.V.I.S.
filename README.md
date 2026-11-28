@@ -94,6 +94,17 @@ Python executes each action from the whitelist in `ACTIONS` (`jarvis.py`). There
 
 ## Setup
 
+### Quick start (Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+.\run.ps1
+```
+
+`setup.ps1` creates `.venv`, upgrades pip, installs the CUDA 12.6 PyTorch wheel and the runtime requirements. `run.ps1` launches Jarvis from that environment and forwards any flags.
+
+### Manual setup
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -111,6 +122,12 @@ The first launch downloads the Whisper, Qwen and Kokoro models, so give it a few
 python jarvis.py            # voice mode: say "Hey Jarvis"
 python jarvis.py --text     # type commands instead
 python jarvis.py --no-hud   # without the HUD window
+```
+
+Or use the helper script, which forwards any of the flags above:
+
+```powershell
+.\run.ps1 --text
 ```
 
 ## Example commands
