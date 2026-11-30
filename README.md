@@ -28,6 +28,7 @@ Everything runs on your machine: wake word, speech-to-text, the language model a
 - [Troubleshooting](#troubleshooting)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
+- [Documentation index](docs/README.md)
 - [Notes](#notes)
 
 ```text
@@ -340,6 +341,11 @@ The check is a plain substring test on the lowercased title, so "Windows PowerSh
 | Model download is slow | First run only; models are cached under your Hugging Face cache directory |
 | "Go to my Instagram profile / saved posts" does nothing | Those two need `INSTAGRAM_USER` set; otherwise it says "Set your Instagram username in the config first." |
 | An app name isn't recognised | Add an alias to the `APPS` dict at the top of `jarvis.py` (e.g. `"notepad": "notepad"`), then restart |
+
+## Documentation
+
+Deeper guides live in [`docs/`](docs/README.md): configuration, command line, models, HUD,
+architecture, the full action reference, troubleshooting and the contribution workflow.
 
 ## Notes
 
