@@ -33,19 +33,32 @@ transcription stages and feeds typed lines directly into planning and dispatch.
 
 ## Checks
 
-There is no automated test suite. Run these before committing:
+Run these before committing:
 
 ```powershell
 python -m py_compile jarvis.py hud.py
+python -m unittest discover -s tests -v
 ```
 
-The same command runs in CI (`.github/workflows/ci.yml`) on every push and pull request.
+Both commands run in CI (`.github/workflows/ci.yml`) on every push and pull request.
 
 Linting is optional but configured in `pyproject.toml` with a conservative rule set:
 
 ```powershell
 ruff check .
 ```
+
+## Environment doctor
+
+`doctor.py` inspects the machine without loading a model:
+
+```powershell
+python doctor.py
+```
+
+It reports Python, core and recommended packages, `espeak-ng`, CUDA and GPU memory, and the first
+free HUD port. It exits non-zero when a required item is missing and zero with warnings when only
+optional pieces (such as `psutil` or CUDA) are absent.
 
 ## Repository layout
 
