@@ -20,6 +20,10 @@ MIN_PYTHON = (3, 12)
 ROOT = Path(__file__).resolve().parent
 HUD_PAGE = ROOT / "hud.html"
 HUD_PORTS = range(8765, 8776)
+ESPEAK_CANDIDATES = (
+    Path(r"C:\Program Files\eSpeak NG\espeak-ng.exe"),
+    Path(r"C:\Program Files (x86)\eSpeak NG\espeak-ng.exe"),
+)
 
 CORE_PACKAGES = [
     ("torch", "torch"),
@@ -86,6 +90,10 @@ def find_espeak() -> str | None:
         path = shutil.which(name)
         if path:
             return path
+    # The Windows installer does not always add espeak-ng to PATH.
+    for candidate in ESPEAK_CANDIDATES:
+        if candidate.is_file():
+            return str(candidate)
     return None
 
 
