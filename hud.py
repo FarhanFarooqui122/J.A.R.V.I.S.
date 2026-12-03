@@ -6,6 +6,13 @@ try:
     import psutil          # optional: pip install psutil (CPU/RAM panel)
 except ImportError:
     psutil = None
+else:
+    # cpu_percent() is relative to the previous call; prime it so the first
+    # /stats poll shows a real value instead of 0.0.
+    try:
+        psutil.cpu_percent(None)
+    except Exception:
+        pass
 
 PAGE = Path(__file__).with_name("hud.html")
 _clients, _lock = [], threading.Lock()
