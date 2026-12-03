@@ -10,8 +10,9 @@ is optional.
 
 1. Tries `127.0.0.1` on each port from **8765 to 8775** and keeps the first free one.
 2. Starts a daemon `ThreadingHTTPServer` for that port.
-3. Opens the page in Edge app mode, fullscreen (`msedge --app=<url> --start-fullscreen`), and
-   falls back to the default browser if Edge cannot be launched.
+3. Opens the page in Edge app mode, fullscreen (`msedge --app=<url> --start-fullscreen`) by
+   default. `hud.start(fullscreen=False)` opens a normal app window instead. Falls back to the
+   default browser if Edge cannot be launched.
 
 `hud.stop()` closes the HUD window and shuts the server down.
 

@@ -71,14 +71,15 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
 
 
-def _show_hud():
+def _show_hud(fullscreen=True):
     global _hud_proc, _hud_visible
     if _hud_visible:
         return
     url = f"http://127.0.0.1:{_hud_port}"
+    flags = " --start-fullscreen" if fullscreen else ""
     try:
         _hud_proc = subprocess.Popen(
-            f'start "" msedge --app={url} --start-fullscreen', shell=True
+            f'start "" msedge --app={url}{flags}', shell=True
         )
     except Exception:
         webbrowser.open(url)
@@ -125,6 +126,6 @@ def start(fullscreen=True):
     _hud_srv = srv
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{port}"
-    _show_hud()
+    _show_hud(fullscreen)
     print("HUD:", url)
     return srv, port
