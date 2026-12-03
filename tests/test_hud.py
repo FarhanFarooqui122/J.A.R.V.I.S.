@@ -6,6 +6,7 @@ pure event-formatting path in ``hud.emit``, ``hud.state`` and ``hud.level``.
 import json
 import queue
 import unittest
+from unittest.mock import Mock, patch
 
 import hud
 
@@ -67,10 +68,60 @@ class EmitTests(unittest.TestCase):
         self.assertEqual(message["text"], "café")
 
 
-class PageTests(unittest.TestCase):
-    def test_page_is_the_sibling_html_file(self):
-        self.assertEqual(hud.PAGE.name, "hud.html")
-        self.assertTrue(hud.PAGE.exists())
+class WindowTests(unittest.TestCase):
+    """Exercise the window launcher without opening Edge or starting a server."""
+
+    def setUp(self):
+        self._saved = (hud._hud_proc, hud._hud_visible, hud._hud_port)
+        hud._hud_proc = None
+        hud._hud_visible = False
+        hud._hud_port = 8765
+
+    def tearDown(self):
+        hud._hud_proc, hud._hud_visible, hud._hud_port = self._saved
+
+    @patch("hud.subprocess.Popen")
+    def test_show_hud_requests_fullscreen_by_default(self, popen):
+        hud._show_hud()
+        command = popen.call_args.args[0]
+        self.assertIn("--start-fullscreen", command)
+        self.assertTrue(hud._hud_visible)
+
+    @patch("hud.subprocess.Popen")
+    def test_show_hud_can_open_a_windowed_app(self, popen):
+        hud._show_hud(fullscreen=False)
+        command = popen.call_args.args[0]
+        self.assertNotIn("--start-fullscreen", command)
+        self.assertIn("http://127.0.0.1:8765", command)
+
+    @patch("hud.subprocess.Popen")
+    def test_show_hud_is_idempotent_while_visible(self, popen):
+        hud._show_hud()
+        hud._show_hud()
+        self.assertEqual(popen.call_count, 1)
+
+    @patch("hud.webbrowser.open")
+    @patch("hud.subprocess.Popen", side_effect=OSError("no edge"))
+    def test_show_hud_falls_back_to_the_default_browser(self, popen, browser_open):
+        hud._show_hud()
+        browser_open.assert_called_once_with("http://127.0.0.1:8765")
+        self.assertTrue(hud._hud_visible)
+
+    @patch("hud.subprocess.Popen")
+    def test_hide_hud_terminates_the_window_process(self, popen):
+        proc = Mock()
+        hud._hud_proc = proc
+        hud._hud_visible = True
+        hud._hide_hud()
+        proc.terminate.assert_called_once_with()
+        self.assertIsNone(hud._hud_proc)
+        self.assertFalse(hud._hud_visible)
+
+    def test_hide_hud_is_a_noop_when_not_visible(self):
+        proc = Mock()
+        hud._hud_proc = proc
+        hud._hide_hud()
+        proc.terminate.assert_not_called()
 
 
 if __name__ == "__main__":
