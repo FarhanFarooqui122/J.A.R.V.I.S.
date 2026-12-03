@@ -1243,7 +1243,7 @@ def voice_loop():
         data, _ = stream.read(CHUNK)
         hud.level(min(1.0, rms(data[:, 0]) / 6000))
         scores = oww.predict(data[:, 0])
-        top = max(scores.values())
+        top = max((scores or {}).values(), default=0.0)
         if top > 0.15:
             print(f"(wake score {top:.2f})")   # debug: shows whether Jarvis hears "Hey Jarvis"
         if top < WAKE_THRESHOLD:
