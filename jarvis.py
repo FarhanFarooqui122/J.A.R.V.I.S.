@@ -257,9 +257,13 @@ def volume(a):
     d = a.get("direction", "up")
     if d == "mute":
         pyautogui.press("volumemute")
-    else:
-        for _ in range(int(a.get("steps", 5))):
-            pyautogui.press("volumeup" if d == "up" else "volumedown")
+        return
+    try:
+        steps = int(a.get("steps", 5))
+    except (TypeError, ValueError):
+        steps = 5
+    for _ in range(max(1, min(steps, 50))):
+        pyautogui.press("volumeup" if d == "up" else "volumedown")
 
 
 def media(a):
@@ -271,7 +275,11 @@ def lock_screen(a):
 
 
 def wait(a):
-    time.sleep(min(float(a.get("seconds", 1)), 10))
+    try:
+        seconds = float(a.get("seconds", 1))
+    except (TypeError, ValueError):
+        seconds = 1
+    time.sleep(max(0.0, min(seconds, 10)))
 
 
 WINDOW_ALIASES = {
