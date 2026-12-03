@@ -266,8 +266,12 @@ def volume(a):
         pyautogui.press("volumeup" if d == "up" else "volumedown")
 
 
+MEDIA_KEYS = {"playpause", "nexttrack", "prevtrack"}
+
+
 def media(a):
-    pyautogui.press(a.get("key", "playpause"))  # playpause | nexttrack | prevtrack
+    key = str(a.get("key", "playpause")).lower()
+    pyautogui.press(key if key in MEDIA_KEYS else "playpause")
 
 
 def lock_screen(a):
