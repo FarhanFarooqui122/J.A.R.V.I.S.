@@ -1,7 +1,12 @@
 """Tony-Stark-style HUD for Jarvis. Serves hud.html and streams live events to it (no extra installs)."""
-import json, queue, subprocess, threading, webbrowser
+import json
+import queue
+import subprocess
+import threading
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
 try:
     import psutil          # optional: pip install psutil (CPU/RAM panel)
 except ImportError:
@@ -32,12 +37,17 @@ def emit(kind, **data):
         q.put(msg)
 
 
-def state(s):  emit("state", v=s)               # idle | listening | thinking | speaking | error
-def level(v):  emit("level", v=round(float(v), 3))
+def state(s):
+    emit("state", v=s)  # idle | listening | thinking | speaking | error
+
+
+def level(v):
+    emit("level", v=round(float(v), 3))
 
 
 class _Handler(BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
+    def log_message(self, *a):
+        pass
 
     def _send(self, body, ctype):
         self.send_response(200)
@@ -54,26 +64,32 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(b'{"ok":true}', "application/json")
         elif self.path.startswith("/events"):
             q = queue.Queue()
-            with _lock: _clients.append(q)
+            with _lock:
+                _clients.append(q)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             try:
                 while True:
-                    try: m = q.get(timeout=15)
-                    except queue.Empty: m = ": ping\n\n"
-                    self.wfile.write(m.encode()); self.wfile.flush()
+                    try:
+                        m = q.get(timeout=15)
+                    except queue.Empty:
+                        m = ": ping\n\n"
+                    self.wfile.write(m.encode())
+                    self.wfile.flush()
             except Exception:
                 pass
             finally:
-                with _lock: _clients.remove(q)
+                with _lock:
+                    _clients.remove(q)
         elif self.path.startswith("/stats"):
             d = {}
             if psutil:
                 d = {"cpu": psutil.cpu_percent(), "ram": psutil.virtual_memory().percent}
                 b = psutil.sensors_battery()
-                if b: d["bat"] = b.percent
+                if b:
+                    d["bat"] = b.percent
             self._send(json.dumps(d).encode(), "application/json")
         else:
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
@@ -125,11 +141,13 @@ def start(fullscreen=True):
     global _hud_port, _hud_proc, _hud_visible, _hud_srv
     for port in range(8765, 8776):
         try:
-            srv = ThreadingHTTPServer(("127.0.0.1", port), _Handler); break
+            srv = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+            break
         except OSError:
             continue
     else:
-        print("HUD: no free port"); return None
+        print("HUD: no free port")
+        return None
     _hud_port = port
     _hud_srv = srv
     threading.Thread(target=srv.serve_forever, daemon=True).start()
