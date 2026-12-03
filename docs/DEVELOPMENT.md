@@ -33,20 +33,24 @@ transcription stages and feeds typed lines directly into planning and dispatch.
 
 ## Checks
 
-Run these before committing:
+Run the full suite before committing:
 
 ```powershell
-python -m py_compile jarvis.py hud.py
+.\check.ps1
+```
+
+It compiles the entry points, runs `ruff check .` and the unit tests — the same checks as CI
+(`.github/workflows/ci.yml`). To run them individually:
+
+```powershell
+python -m py_compile jarvis.py hud.py doctor.py
+python -m ruff check .
 python -m unittest discover -s tests -v
 ```
 
-Both commands run in CI (`.github/workflows/ci.yml`) on every push and pull request.
-
-Linting is optional but configured in `pyproject.toml` with a conservative rule set:
-
-```powershell
-ruff check .
-```
+Ruff's conservative rule set lives in `pyproject.toml`. The optional `.pre-commit-config.yaml` runs
+the same lint and test hooks; install `pre-commit` separately and enable it with
+`pre-commit install`.
 
 ## Environment doctor
 
@@ -69,6 +73,8 @@ optional pieces (such as `psutil` or CUDA) are absent.
 | `hud.html` | HUD front-end; no build step. |
 | `docs/` | Deep-dive documentation. |
 | `setup.ps1` / `run.ps1` | Windows setup and launch helpers. |
+| `check.ps1` | One-command local checks: compile, lint and unit tests. |
+| `.pre-commit-config.yaml` | Optional git hooks for ruff and the unit tests. |
 | `requirements.txt` | Runtime dependencies (PyTorch installed separately). |
 | `requirements-dev.txt` | `ruff` only. |
 
