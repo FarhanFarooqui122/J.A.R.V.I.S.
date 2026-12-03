@@ -67,6 +67,27 @@ class EmitTests(unittest.TestCase):
         message = self._capture(hud.emit, "user", text="café")
         self.assertEqual(message["text"], "café")
 
+    def test_emit_delivers_to_a_snapshot_of_clients(self):
+        first, second = queue.Queue(), queue.Queue()
+        original_put = first.put
+
+        def disconnect_second_and_put(message, *args, **kwargs):
+            # Simulate a stream closing while the event is being fanned out.
+            if second in hud._clients:
+                hud._clients.remove(second)
+            original_put(message, *args, **kwargs)
+
+        first.put = disconnect_second_and_put
+        hud._clients.extend([first, second])
+        try:
+            hud.emit("user", text="hello")
+            self.assertEqual(json.loads(second.get_nowait()[6:])["text"], "hello")
+            self.assertNotIn(second, hud._clients)
+        finally:
+            for client in (first, second):
+                if client in hud._clients:
+                    hud._clients.remove(client)
+
 
 class WindowTests(unittest.TestCase):
     """Exercise the window launcher without opening Edge or starting a server."""

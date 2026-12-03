@@ -16,12 +16,13 @@ _hud_srv = None           # ThreadingHTTPServer instance
 
 
 def emit(kind, **data):
-    if not _clients:
+    with _lock:
+        clients = list(_clients)
+    if not clients:
         return
     msg = "data: " + json.dumps({"type": kind, **data}) + "\n\n"
-    with _lock:
-        for q in _clients:
-            q.put(msg)
+    for q in clients:
+        q.put(msg)
 
 
 def state(s):  emit("state", v=s)               # idle | listening | thinking | speaking | error
