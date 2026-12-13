@@ -533,8 +533,10 @@ def switch_tab(a):
 
 
 def reopen_tab(a):
-    if _browser_window():
-        pyautogui.hotkey("ctrl", "shift", "t")
+    if not _browser_window():
+        speak("I don't see a browser window.")
+        return
+    pyautogui.hotkey("ctrl", "shift", "t")
 
 
 def new_tab(a):
