@@ -41,7 +41,7 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
-from action_utils import extract_json_object, normalize_keys, normalize_plan
+from action_utils import coerce_int, extract_json_object, normalize_keys, normalize_plan
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -455,10 +455,7 @@ def _find_tab(name):
 
 
 def _tab_number(a):
-    try:
-        return int(a.get("number"))
-    except (TypeError, ValueError):
-        return None
+    return coerce_int(a.get("number"))
 
 
 def close_tab(a):
@@ -466,8 +463,9 @@ def close_tab(a):
         speak("I don't see a browser window.")
         return
     n = _tab_number(a)
-    if n:
-        if not 1 <= n <= 8:
+    has_number = a.get("number") not in (None, "")
+    if has_number:
+        if n is None or not 1 <= n <= 8:
             speak("I can only reach tabs one to eight by number.")
             return
         pyautogui.hotkey("ctrl", str(n))
@@ -485,12 +483,16 @@ def switch_tab(a):
         return
     d = str(a.get("direction", "")).lower()
     n = _tab_number(a)
+    has_number = a.get("number") not in (None, "")
     if d == "previous":
         pyautogui.hotkey("ctrl", "shift", "tab")
     elif d == "next":
         pyautogui.hotkey("ctrl", "tab")
-    elif n:
-        pyautogui.hotkey("ctrl", str(min(n, 9)))   # ctrl+9 jumps to the last tab
+    elif has_number:
+        if n is None or not 1 <= n <= 9:
+            speak("I can only reach tabs one to nine by number.")
+            return
+        pyautogui.hotkey("ctrl", str(n))   # ctrl+9 jumps to the last tab
     elif a.get("name"):
         if not _find_tab(str(a["name"])):
             speak(f"I can't find a tab called {a['name']}.")

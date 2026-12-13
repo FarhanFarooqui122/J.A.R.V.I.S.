@@ -23,6 +23,22 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
     return None
 
 
+def coerce_int(value: Any) -> int | None:
+    """Return an integer for clean numeric payloads, otherwise ``None``."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None
+    if isinstance(value, str):
+        try:
+            return int(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
 def normalize_keys(value: Any) -> list[str]:
     """Return a safe key-combination list, accepting ``"ctrl+t"`` or ``["CTRL", "T"]``."""
     if isinstance(value, str):
