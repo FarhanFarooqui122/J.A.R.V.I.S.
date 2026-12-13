@@ -271,6 +271,7 @@ def press_keys(a):
 
 def screenshot(a):
     out = FOLDERS["pictures"] / f"jarvis_{int(time.time())}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
     pyautogui.screenshot(str(out))
 
 
