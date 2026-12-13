@@ -631,10 +631,9 @@ def ip_address(a):
     try:
         import socket
 
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("8.8.8.8", 80))
-        ip = s.getsockname()[0]
-        s.close()
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
         speak(f"Your local IP address is {ip}.")
     except Exception:
         speak("I couldn't find your IP address.")
