@@ -26,7 +26,6 @@ import difflib
 import os
 import re
 import subprocess
-import sys
 import threading
 import time
 import urllib.parse
@@ -1389,4 +1388,3 @@ if __name__ == "__main__":
         print("\nBye.")
     finally:
         hud.stop()
-        sys.exit(0)
