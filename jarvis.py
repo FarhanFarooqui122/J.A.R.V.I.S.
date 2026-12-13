@@ -23,7 +23,6 @@ import argparse
 import ctypes
 import datetime
 import difflib
-import json
 import os
 import re
 import subprocess
@@ -42,6 +41,7 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
+from action_utils import extract_json_object
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -1089,10 +1089,10 @@ def think(user_text: str) -> dict:
     t0 = time.time()
     out = llm(msgs, max_new_tokens=200, do_sample=False)[0]["generated_text"][-1]["content"]
     print(f"(thought for {time.time() - t0:.1f}s)")
-    m = re.search(r"\{.*\}", out, re.DOTALL)
-    if not m:
+    plan = extract_json_object(out)
+    if plan is None:
         return {"say": out.strip()[:200], "actions": []}
-    return json.loads(m.group(0))
+    return plan
 
 
 def quick_answer(text: str):
