@@ -1340,7 +1340,11 @@ def voice_loop():
 def text_loop():
     speak("Jarvis online, text mode.")
     while True:
-        cmd = input("You: ").strip()
+        try:
+            cmd = input("You: ").strip()
+        except EOFError:
+            print()
+            break
         if not cmd:
             continue
         if cmd.lower() in ("exit", "quit"):
