@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
+
+INSTAGRAM_USERNAME = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 
 
 def extract_json_object(text: Any) -> dict[str, Any] | None:
@@ -24,6 +27,14 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
 
 
 SCROLL_DIRECTIONS = frozenset({"up", "down", "left", "right", "top", "bottom"})
+
+
+def normalize_instagram_user(value: Any) -> str:
+    """Return a valid Instagram username, or an empty string when the value is unusable."""
+    if not isinstance(value, str):
+        return ""
+    username = value.strip().lstrip("@").replace(" ", "")
+    return username if INSTAGRAM_USERNAME.fullmatch(username) else ""
 
 
 def normalize_scroll_direction(value: Any) -> str | None:

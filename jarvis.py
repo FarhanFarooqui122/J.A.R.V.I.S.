@@ -45,6 +45,7 @@ from action_utils import (
     as_bool,
     coerce_int,
     extract_json_object,
+    normalize_instagram_user,
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
@@ -533,9 +534,14 @@ INSTAGRAM_PAGES = {
 
 def instagram(a):
     section = str(a.get("section", "home")).lower().strip()
-    user = str(a.get("user", "")).strip().lstrip("@").replace(" ", "")
+    raw_user = a.get("user", "")
+    raw_user = "" if raw_user is None else str(raw_user).strip()
+    user = normalize_instagram_user(raw_user)
+    if raw_user and not user:
+        speak("That doesn't look like an Instagram username.")
+        return
     if user:                                   # someone's profile
-        open_url("https://www.instagram.com/" + urllib.parse.quote(user) + "/")
+        open_url("https://www.instagram.com/" + urllib.parse.quote(user, safe="") + "/")
         return
     if section in ("profile", "saved"):        # your own pages need your username
         if not INSTAGRAM_USER:

@@ -5,6 +5,7 @@ from action_utils import (
     as_bool,
     coerce_int,
     extract_json_object,
+    normalize_instagram_user,
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
@@ -40,6 +41,20 @@ class ExtractJsonObjectTests(unittest.TestCase):
         self.assertIsNone(extract_json_object("no json here"))
         self.assertIsNone(extract_json_object(""))
         self.assertIsNone(extract_json_object(None))
+
+
+class NormalizeInstagramUserTests(unittest.TestCase):
+    def test_accepts_a_normal_username(self):
+        self.assertEqual(normalize_instagram_user("team.jarv1s_"), "team.jarv1s_")
+        self.assertEqual(normalize_instagram_user("  @team.jarv1s_  "), "team.jarv1s_")
+
+    def test_rejects_path_characters(self):
+        for value in ("../admin", "foo/bar", "name?tab=1", "name#frag", "a" * 31):
+            self.assertEqual(normalize_instagram_user(value), "", value)
+
+    def test_rejects_non_string_values(self):
+        self.assertEqual(normalize_instagram_user(None), "")
+        self.assertEqual(normalize_instagram_user(42), "")
 
 
 class NormalizeScrollDirectionTests(unittest.TestCase):
