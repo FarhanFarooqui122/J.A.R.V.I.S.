@@ -1,7 +1,7 @@
 """Unit tests for the pure action-payload helpers."""
 import unittest
 
-from action_utils import extract_json_object, normalize_plan
+from action_utils import extract_json_object, normalize_keys, normalize_plan
 
 
 class ExtractJsonObjectTests(unittest.TestCase):
@@ -33,6 +33,24 @@ class ExtractJsonObjectTests(unittest.TestCase):
         self.assertIsNone(extract_json_object("no json here"))
         self.assertIsNone(extract_json_object(""))
         self.assertIsNone(extract_json_object(None))
+
+
+class NormalizeKeysTests(unittest.TestCase):
+    def test_accepts_lists_and_lowercases_them(self):
+        self.assertEqual(normalize_keys(["CTRL", "Shift", "T"]), ["ctrl", "shift", "t"])
+
+    def test_accepts_a_plus_joined_string(self):
+        self.assertEqual(normalize_keys("Ctrl+T"), ["ctrl", "t"])
+        self.assertEqual(normalize_keys("alt + left"), ["alt", "left"])
+
+    def test_rejects_empty_or_non_string_values(self):
+        self.assertEqual(normalize_keys(None), [])
+        self.assertEqual(normalize_keys(""), [])
+        self.assertEqual(normalize_keys([]), [])
+        self.assertEqual(normalize_keys(["ctrl", 3, None]), ["ctrl"])
+
+    def test_rejects_oversized_combinations(self):
+        self.assertEqual(normalize_keys(["ctrl", "shift", "alt", "t", "x"]), [])
 
 
 class NormalizePlanTests(unittest.TestCase):

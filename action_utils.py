@@ -23,6 +23,21 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
     return None
 
 
+def normalize_keys(value: Any) -> list[str]:
+    """Return a safe key-combination list, accepting ``"ctrl+t"`` or ``["CTRL", "T"]``."""
+    if isinstance(value, str):
+        parts = value.replace("+", " ").split()
+    elif isinstance(value, (list, tuple)):
+        parts = [item for item in value if isinstance(item, str)]
+    else:
+        return []
+
+    keys = [part.strip().lower() for part in parts if part.strip()]
+    if not 1 <= len(keys) <= 4:
+        return []
+    return keys
+
+
 def normalize_plan(payload: Any) -> dict[str, Any]:
     """Coerce a model response into a safe ``{"say": str, "actions": [dict]}`` plan."""
     if not isinstance(payload, dict):

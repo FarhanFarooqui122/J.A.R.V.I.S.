@@ -41,7 +41,7 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
-from action_utils import extract_json_object, normalize_plan
+from action_utils import extract_json_object, normalize_keys, normalize_plan
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -244,7 +244,10 @@ def type_text(a):
 
 
 def press_keys(a):
-    keys = [k.lower() for k in a["keys"]]
+    keys = normalize_keys(a.get("keys"))
+    if not keys:
+        speak("I need a valid key combination.")
+        return
     pyautogui.hotkey(*keys)
 
 
