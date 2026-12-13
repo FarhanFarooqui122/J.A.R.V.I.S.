@@ -471,7 +471,9 @@ def _active_title():
 
 def _find_tab(name):
     """Step through the tabs until one's title contains `name`. True if found (that tab is then active)."""
-    name = name.lower().strip()
+    name = str(name or "").lower().strip()
+    if not name:
+        return False
     if name in _active_title():
         return True
     start = _active_title()
