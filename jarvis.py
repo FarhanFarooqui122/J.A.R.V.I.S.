@@ -237,8 +237,12 @@ def youtube_search(a):
 
 
 def open_folder(a):
-    key = a["path"].lower().strip()
-    path = FOLDERS.get(key, Path(a["path"]))
+    raw_path = a.get("path", "")
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        speak("Which folder should I open?")
+        return
+    key = raw_path.lower().strip()
+    path = FOLDERS.get(key, Path(raw_path.strip()))
     subprocess.Popen(["explorer", str(path)])
 
 
