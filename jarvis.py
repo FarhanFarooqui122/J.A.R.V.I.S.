@@ -593,24 +593,36 @@ def reel(a):
 # ----------------------------- SYSTEM ACTIONS -----------------------------
 
 
+def _power_command(command, success, failure):
+    result = subprocess.run(command, shell=True, capture_output=True)
+    speak(success if result.returncode == 0 else failure)
+
+
 def system_power(a):
     """Shutdown, restart, sleep, hibernate, or cancel a pending shutdown."""
     mode = str(a.get("mode", "shutdown")).lower().strip()
     if mode in ("shutdown", "shut down"):
-        subprocess.run("shutdown /s /t 60", shell=True, capture_output=True)
-        speak("Shutting down in 60 seconds. Say cancel shutdown to abort.")
+        _power_command(
+            "shutdown /s /t 60",
+            "Shutting down in 60 seconds. Say cancel shutdown to abort.",
+            "I couldn't start the shutdown.",
+        )
     elif mode in ("restart", "reboot"):
-        subprocess.run("shutdown /r /t 60", shell=True, capture_output=True)
-        speak("Restarting in 60 seconds.")
+        _power_command(
+            "shutdown /r /t 60",
+            "Restarting in 60 seconds.",
+            "I couldn't start the restart.",
+        )
     elif mode == "sleep":
-        subprocess.run("rundll32.exe powrprof.dll,SetSuspendState 0,1,0", shell=True, capture_output=True)
-        speak("Going to sleep.")
+        _power_command(
+            "rundll32.exe powrprof.dll,SetSuspendState 0,1,0",
+            "Going to sleep.",
+            "I couldn't put the computer to sleep.",
+        )
     elif mode == "hibernate":
-        subprocess.run("shutdown /h", shell=True, capture_output=True)
-        speak("Hibernating.")
+        _power_command("shutdown /h", "Hibernating.", "I couldn't hibernate the computer.")
     elif mode in ("cancel", "abort"):
-        subprocess.run("shutdown /a", shell=True, capture_output=True)
-        speak("Shutdown cancelled.")
+        _power_command("shutdown /a", "Shutdown cancelled.", "I couldn't cancel the shutdown.")
     else:
         speak("I didn't understand that power option.")
 
