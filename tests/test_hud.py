@@ -89,6 +89,40 @@ class EmitTests(unittest.TestCase):
                     hud._clients.remove(client)
 
 
+class StatsTests(unittest.TestCase):
+    @patch("hud.psutil", None)
+    def test_without_psutil_returns_no_stats(self):
+        self.assertEqual(hud._stats(), {})
+
+    @patch("hud.psutil")
+    def test_reports_cpu_ram_and_battery_when_available(self, psutil):
+        psutil.cpu_percent.return_value = 12.5
+        psutil.virtual_memory.return_value.percent = 34.0
+        psutil.sensors_battery.return_value.percent = 56.0
+        self.assertEqual(hud._stats(), {"cpu": 12.5, "ram": 34.0, "bat": 56.0})
+
+    @patch("hud.psutil")
+    def test_battery_failure_keeps_cpu_and_ram(self, psutil):
+        psutil.cpu_percent.return_value = 12.5
+        psutil.virtual_memory.return_value.percent = 34.0
+        psutil.sensors_battery.side_effect = OSError("no battery")
+        self.assertEqual(hud._stats(), {"cpu": 12.5, "ram": 34.0})
+
+    @patch("hud.psutil")
+    def test_memory_failure_keeps_cpu(self, psutil):
+        psutil.cpu_percent.return_value = 12.5
+        psutil.virtual_memory.side_effect = RuntimeError("no memory")
+        psutil.sensors_battery.return_value = None
+        self.assertEqual(hud._stats(), {"cpu": 12.5})
+
+    @patch("hud.psutil")
+    def test_omits_battery_when_the_machine_has_none(self, psutil):
+        psutil.cpu_percent.return_value = 12.5
+        psutil.virtual_memory.return_value.percent = 34.0
+        psutil.sensors_battery.return_value = None
+        self.assertEqual(hud._stats(), {"cpu": 12.5, "ram": 34.0})
+
+
 class WindowTests(unittest.TestCase):
     """Exercise the window launcher without opening Edge or starting a server."""
 

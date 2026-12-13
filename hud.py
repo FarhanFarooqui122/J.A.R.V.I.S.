@@ -45,6 +45,29 @@ def level(v):
     emit("level", v=round(float(v), 3))
 
 
+def _stats():
+    """Collect the HUD stats that are currently readable, tolerating partial failures."""
+    if not psutil:
+        return {}
+
+    stats = {}
+    try:
+        stats["cpu"] = psutil.cpu_percent()
+    except Exception:
+        pass
+    try:
+        stats["ram"] = psutil.virtual_memory().percent
+    except Exception:
+        pass
+    try:
+        battery = psutil.sensors_battery()
+    except Exception:
+        battery = None
+    if battery:
+        stats["bat"] = battery.percent
+    return stats
+
+
 class _Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -84,13 +107,7 @@ class _Handler(BaseHTTPRequestHandler):
                 with _lock:
                     _clients.remove(q)
         elif self.path.startswith("/stats"):
-            d = {}
-            if psutil:
-                d = {"cpu": psutil.cpu_percent(), "ram": psutil.virtual_memory().percent}
-                b = psutil.sensors_battery()
-                if b:
-                    d["bat"] = b.percent
-            self._send(json.dumps(d).encode(), "application/json")
+            self._send(json.dumps(_stats()).encode(), "application/json")
         else:
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
 
