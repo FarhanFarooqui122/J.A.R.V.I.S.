@@ -316,7 +316,11 @@ PROTECTED_TITLES = ["powershell", "command prompt", "windows terminal", "visual 
 
 def find_window(name):
     """Find an open window whose title matches `name` (partial or fuzzy match)."""
+    if not isinstance(name, str):
+        return None
     target = WINDOW_ALIASES.get(name.lower().strip(), name.lower().strip())
+    if not target:
+        return None
     wins = [w for w in gw.getAllWindows() if w.title.strip()]
     for w in wins:
         if target in w.title.lower():
@@ -343,9 +347,13 @@ def focus(win):
 
 
 def switch_window(a):
-    w = find_window(a["name"])
+    name = a.get("name", "")
+    if not str(name).strip():
+        speak("Which window should I switch to?")
+        return
+    w = find_window(name)
     if w is None:
-        speak(f"I can't find a window called {a['name']}.")
+        speak(f"I can't find a window called {name}.")
         return
     focus(w)
 
