@@ -49,6 +49,7 @@ from action_utils import (
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
+    normalize_volume_direction,
 )
 
 # ----------------------------- CONFIG ---------------------------------
@@ -268,7 +269,10 @@ def screenshot(a):
 
 
 def volume(a):
-    d = a.get("direction", "up")
+    d = normalize_volume_direction(a.get("direction"))
+    if d is None:
+        speak("I can only turn the volume up, down, or mute.")
+        return
     if d == "mute":
         pyautogui.press("volumemute")
         return

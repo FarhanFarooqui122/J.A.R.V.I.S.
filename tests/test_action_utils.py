@@ -9,6 +9,7 @@ from action_utils import (
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
+    normalize_volume_direction,
 )
 
 
@@ -69,6 +70,20 @@ class NormalizeScrollDirectionTests(unittest.TestCase):
     def test_rejects_unknown_directions(self):
         self.assertIsNone(normalize_scroll_direction("sideways"))
         self.assertIsNone(normalize_scroll_direction(""))
+
+
+class NormalizeVolumeDirectionTests(unittest.TestCase):
+    def test_accepts_supported_directions_case_insensitively(self):
+        self.assertEqual(normalize_volume_direction(" UP "), "up")
+        self.assertEqual(normalize_volume_direction("Down"), "down")
+        self.assertEqual(normalize_volume_direction("MUTE"), "mute")
+
+    def test_defaults_to_up_when_missing(self):
+        self.assertEqual(normalize_volume_direction(None), "up")
+
+    def test_rejects_unknown_directions(self):
+        self.assertIsNone(normalize_volume_direction("sideways"))
+        self.assertIsNone(normalize_volume_direction(""))
 
 
 class AsBoolTests(unittest.TestCase):

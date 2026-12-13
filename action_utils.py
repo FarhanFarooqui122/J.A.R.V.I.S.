@@ -27,6 +27,15 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
 
 
 SCROLL_DIRECTIONS = frozenset({"up", "down", "left", "right", "top", "bottom"})
+VOLUME_DIRECTIONS = frozenset({"up", "down", "mute"})
+
+
+def normalize_volume_direction(value: Any) -> str | None:
+    """Return a supported volume direction, defaulting to ``up`` when absent."""
+    if value is None:
+        return "up"
+    direction = str(value).strip().lower()
+    return direction if direction in VOLUME_DIRECTIONS else None
 
 
 def normalize_instagram_user(value: Any) -> str:
