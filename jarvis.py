@@ -645,7 +645,7 @@ def system_info(a):
     try:
         import psutil
 
-        cpu = psutil.cpu_percent()
+        cpu = psutil.cpu_percent(interval=0.2)   # a one-shot sample, not the meaningless first 0.0%
         mem = psutil.virtual_memory().percent
         disk = psutil.disk_usage("C:\\").percent
         parts = [
