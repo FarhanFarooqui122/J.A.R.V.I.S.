@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
 INSTAGRAM_USERNAME = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 
@@ -44,6 +45,24 @@ def normalize_instagram_user(value: Any) -> str:
         return ""
     username = value.strip().lstrip("@").replace(" ", "")
     return username if INSTAGRAM_USERNAME.fullmatch(username) else ""
+
+
+def normalize_web_url(value: Any) -> str:
+    """Return a usable http(s) URL, or an empty string when the value is not a web address."""
+    if not isinstance(value, str):
+        return ""
+    url = value.strip()
+    if not url or any(char.isspace() for char in url):
+        return ""
+    if "://" not in url:
+        # Reject explicit schemes such as javascript:, mailto: and ftp:, but keep host:port.
+        if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:\D", url):
+            return ""
+        url = "https://" + url
+    parts = urlsplit(url)
+    if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
+        return ""
+    return url
 
 
 def normalize_scroll_direction(value: Any) -> str | None:

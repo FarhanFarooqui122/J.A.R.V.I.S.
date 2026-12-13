@@ -50,6 +50,7 @@ from action_utils import (
     normalize_plan,
     normalize_scroll_direction,
     normalize_volume_direction,
+    normalize_web_url,
 )
 
 # ----------------------------- CONFIG ---------------------------------
@@ -220,9 +221,10 @@ def open_url(url):
 
 
 def open_website(a):
-    url = a["url"].strip()
-    if not url.startswith("http"):
-        url = "https://" + url
+    url = normalize_web_url(a.get("url"))
+    if not url:
+        speak("That doesn't look like a web address.")
+        return
     open_url(url)
 
 

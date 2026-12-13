@@ -10,6 +10,7 @@ from action_utils import (
     normalize_plan,
     normalize_scroll_direction,
     normalize_volume_direction,
+    normalize_web_url,
 )
 
 
@@ -56,6 +57,24 @@ class NormalizeInstagramUserTests(unittest.TestCase):
     def test_rejects_non_string_values(self):
         self.assertEqual(normalize_instagram_user(None), "")
         self.assertEqual(normalize_instagram_user(42), "")
+
+
+class NormalizeWebUrlTests(unittest.TestCase):
+    def test_adds_https_to_a_bare_host(self):
+        self.assertEqual(normalize_web_url("example.com/path"), "https://example.com/path")
+        self.assertEqual(normalize_web_url("  localhost:8000  "), "https://localhost:8000")
+
+    def test_keeps_http_and_https_urls(self):
+        self.assertEqual(normalize_web_url("http://example.com"), "http://example.com")
+        self.assertEqual(normalize_web_url("https://example.com/a?b=1"), "https://example.com/a?b=1")
+
+    def test_rejects_non_web_schemes(self):
+        for value in ("javascript:alert(1)", "mailto:user@example.com", "ftp://example.com"):
+            self.assertEqual(normalize_web_url(value), "", value)
+
+    def test_rejects_blank_or_malformed_values(self):
+        for value in ("", "   ", "https://", "http://", "not a url", None, 42):
+            self.assertEqual(normalize_web_url(value), "", value)
 
 
 class NormalizeScrollDirectionTests(unittest.TestCase):
