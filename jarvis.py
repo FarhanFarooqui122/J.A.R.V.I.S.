@@ -1223,6 +1223,9 @@ STT_HINT = "Jarvis commands: open Chrome, new tab, close tab, switch tab, scroll
 
 
 def transcribe(stt, audio):
+    audio = np.asarray(audio, dtype=np.float32)
+    if audio.size == 0:
+        return ""
     peak = float(np.max(np.abs(audio)))
     if peak < 0.01:
         return ""                                  # basically silence, don't let Whisper invent words
