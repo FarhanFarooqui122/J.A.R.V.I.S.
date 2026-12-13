@@ -198,7 +198,10 @@ APPS = {
 
 
 def open_app(a):
-    name = a["name"].lower().strip()
+    name = str(a.get("name", "")).lower().strip()
+    if not name:
+        speak("Which app should I open?")
+        return
     target = APPS.get(name)
     if target is None:
         close = difflib.get_close_matches(name, list(APPS), n=1, cutoff=0.75)
