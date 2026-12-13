@@ -41,7 +41,14 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
-from action_utils import as_bool, coerce_int, extract_json_object, normalize_keys, normalize_plan
+from action_utils import (
+    as_bool,
+    coerce_int,
+    extract_json_object,
+    normalize_keys,
+    normalize_plan,
+    normalize_scroll_direction,
+)
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -390,7 +397,10 @@ def _auto_scroll(direction, delay):
 
 
 def scroll(a):
-    d = str(a.get("direction", "down")).lower()
+    d = normalize_scroll_direction(a.get("direction"))
+    if d is None:
+        speak("I can only scroll up, down, left, right, top, or bottom.")
+        return
     amount = str(a.get("amount", "medium")).lower()
     clicks = SCROLL_CLICKS.get(amount)
     if clicks is None:

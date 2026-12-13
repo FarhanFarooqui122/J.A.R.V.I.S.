@@ -23,6 +23,17 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
     return None
 
 
+SCROLL_DIRECTIONS = frozenset({"up", "down", "left", "right", "top", "bottom"})
+
+
+def normalize_scroll_direction(value: Any) -> str | None:
+    """Return a supported scroll direction, defaulting to ``down`` when absent."""
+    if value is None:
+        return "down"
+    direction = str(value).strip().lower()
+    return direction if direction in SCROLL_DIRECTIONS else None
+
+
 def as_bool(value: Any) -> bool:
     """Interpret JSON booleans plus common string/number truthy values."""
     if isinstance(value, bool):

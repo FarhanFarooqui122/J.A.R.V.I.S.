@@ -1,7 +1,14 @@
 """Unit tests for the pure action-payload helpers."""
 import unittest
 
-from action_utils import as_bool, coerce_int, extract_json_object, normalize_keys, normalize_plan
+from action_utils import (
+    as_bool,
+    coerce_int,
+    extract_json_object,
+    normalize_keys,
+    normalize_plan,
+    normalize_scroll_direction,
+)
 
 
 class ExtractJsonObjectTests(unittest.TestCase):
@@ -33,6 +40,20 @@ class ExtractJsonObjectTests(unittest.TestCase):
         self.assertIsNone(extract_json_object("no json here"))
         self.assertIsNone(extract_json_object(""))
         self.assertIsNone(extract_json_object(None))
+
+
+class NormalizeScrollDirectionTests(unittest.TestCase):
+    def test_accepts_supported_directions_case_insensitively(self):
+        self.assertEqual(normalize_scroll_direction(" UP "), "up")
+        self.assertEqual(normalize_scroll_direction("Left"), "left")
+        self.assertEqual(normalize_scroll_direction("bottom"), "bottom")
+
+    def test_defaults_to_down_when_missing(self):
+        self.assertEqual(normalize_scroll_direction(None), "down")
+
+    def test_rejects_unknown_directions(self):
+        self.assertIsNone(normalize_scroll_direction("sideways"))
+        self.assertIsNone(normalize_scroll_direction(""))
 
 
 class AsBoolTests(unittest.TestCase):
