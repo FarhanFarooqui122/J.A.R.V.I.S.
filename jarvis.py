@@ -41,7 +41,7 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
-from action_utils import extract_json_object
+from action_utils import extract_json_object, normalize_plan
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -1092,7 +1092,7 @@ def think(user_text: str) -> dict:
     plan = extract_json_object(out)
     if plan is None:
         return {"say": out.strip()[:200], "actions": []}
-    return plan
+    return normalize_plan(plan)
 
 
 def quick_answer(text: str):

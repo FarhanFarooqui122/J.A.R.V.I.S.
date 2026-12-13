@@ -21,3 +21,27 @@ def extract_json_object(text: Any) -> dict[str, Any] | None:
         if isinstance(value, dict):
             return value
     return None
+
+
+def normalize_plan(payload: Any) -> dict[str, Any]:
+    """Coerce a model response into a safe ``{"say": str, "actions": [dict]}`` plan."""
+    if not isinstance(payload, dict):
+        return {"say": "", "actions": []}
+
+    say = payload.get("say", "")
+    if not isinstance(say, str):
+        say = ""
+
+    raw_actions = payload.get("actions", [])
+    if not isinstance(raw_actions, list):
+        raw_actions = []
+
+    actions = []
+    for action in raw_actions:
+        if not isinstance(action, dict):
+            continue
+        name = action.get("action")
+        if isinstance(name, str) and name.strip():
+            actions.append(action)
+
+    return {"say": say.strip(), "actions": actions}
