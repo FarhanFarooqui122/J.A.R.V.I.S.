@@ -1,7 +1,7 @@
 """Unit tests for the pure action-payload helpers."""
 import unittest
 
-from action_utils import coerce_int, extract_json_object, normalize_keys, normalize_plan
+from action_utils import as_bool, coerce_int, extract_json_object, normalize_keys, normalize_plan
 
 
 class ExtractJsonObjectTests(unittest.TestCase):
@@ -33,6 +33,22 @@ class ExtractJsonObjectTests(unittest.TestCase):
         self.assertIsNone(extract_json_object("no json here"))
         self.assertIsNone(extract_json_object(""))
         self.assertIsNone(extract_json_object(None))
+
+
+class AsBoolTests(unittest.TestCase):
+    def test_accepts_booleans_and_truthy_numbers(self):
+        self.assertTrue(as_bool(True))
+        self.assertTrue(as_bool(1))
+        self.assertFalse(as_bool(False))
+        self.assertFalse(as_bool(0))
+
+    def test_accepts_common_truthy_strings(self):
+        for value in ("true", " TRUE ", "1", "yes", "on"):
+            self.assertTrue(as_bool(value), value)
+
+    def test_rejects_other_values(self):
+        for value in ("false", "0", "no", "off", "", None, [], {}):
+            self.assertFalse(as_bool(value), value)
 
 
 class CoerceIntTests(unittest.TestCase):

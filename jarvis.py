@@ -41,7 +41,7 @@ import torch
 from transformers import pipeline
 
 import hud   # the Tony Stark style interface (hud.py + hud.html)
-from action_utils import coerce_int, extract_json_object, normalize_keys, normalize_plan
+from action_utils import as_bool, coerce_int, extract_json_object, normalize_keys, normalize_plan
 
 # ----------------------------- CONFIG ---------------------------------
 WAKE_WORD = "hey_jarvis"
@@ -235,11 +235,11 @@ def type_text(a):
     if "powershell" in title or "command prompt" in title or title.startswith("j.a.r.v.i.s"):
         speak("Click the window you want me to type in first.")
         return
-    if a.get("search_box") in (True, "true", "True") and "new tab" not in title:
+    if as_bool(a.get("search_box")) and "new tab" not in title:
         pyautogui.press("/")        # the "/" key focuses the site's search box on YouTube, GitHub, X and others
         time.sleep(0.3)             # (skipped on a New Tab page, where the address bar is already ready to type)
     pyautogui.write(a["text"], interval=0.02)
-    if a.get("enter") in (True, "true", "True"):
+    if as_bool(a.get("enter")):
         pyautogui.press("enter")
 
 
@@ -403,7 +403,7 @@ def scroll(a):
         pyautogui.hotkey("ctrl", "home")
     elif d == "bottom":
         pyautogui.hotkey("ctrl", "end")
-    elif a.get("continuous") in (True, "true", "True"):
+    elif as_bool(a.get("continuous")):
         _scrolling.set()
         threading.Thread(target=_auto_scroll, args=(d, SCROLL_DELAY.get(amount, 0.12)), daemon=True).start()
     elif d in ("up", "down"):
