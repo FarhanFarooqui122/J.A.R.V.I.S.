@@ -653,7 +653,10 @@ def system_info(a):
             f"memory at {mem} percent",
             f"C drive at {disk} percent",
         ]
-        b = psutil.sensors_battery()
+        try:
+            b = psutil.sensors_battery()
+        except Exception:
+            b = None
         if b:
             parts.append(
                 f"battery at {int(b.percent)} percent "
