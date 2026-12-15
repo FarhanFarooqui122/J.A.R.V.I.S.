@@ -233,8 +233,13 @@ like open/search/play, in which case it goes to the LLM as normal.
 | File | Purpose |
 | --- | --- |
 | `jarvis.py` | Entry point: wake word, STT, LLM prompt, action dispatch, TTS, settings |
+| `action_utils.py` | Pure validators for model JSON, URLs, key combinations, booleans and integers |
 | `hud.py` | Serves the HUD on `127.0.0.1` and streams live events to it |
 | `hud.html` | HUD front-end (no build step, opened by `hud.py`) |
+| `setup.ps1` | Creates `.venv`, installs the CUDA PyTorch wheel and runtime requirements |
+| `run.ps1` | Launches `jarvis.py` from `.venv` and forwards command-line flags |
+| `doctor.py` | Read-only environment check for Python, packages, espeak-ng, CUDA and HUD ports |
+| `check.ps1` | Runs the CI checks locally: `py_compile`, Ruff and the unit tests |
 | `requirements.txt` | Python dependencies |
 | `.gitignore` | Keeps `.venv/`, caches, logs and backups out of git |
 
