@@ -20,6 +20,7 @@ Everything runs on your machine: wake word, speech-to-text, the language model a
 - [Action payloads](#action-payloads)
 - [How replies are handled](#how-replies-are-handled)
 - [Project layout](#project-layout)
+- [Development checks](#development-checks)
 - [Configuration](#configuration)
 - [HUD](#hud)
 - [Safety and privacy](#safety-and-privacy)
@@ -246,6 +247,35 @@ Short time and date questions (three words or fewer, or containing a question wo
 | `check.ps1` | Runs the CI checks locally: `py_compile`, Ruff and the unit tests |
 | `requirements.txt` | Python dependencies |
 | `.gitignore` | Keeps `.venv/`, caches, logs and backups out of git |
+
+## Development checks
+
+After running `setup.ps1`, install the development-only tooling and run the full local check:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\check.ps1
+```
+
+`requirements-dev.txt` contains only `ruff>=0.6`. `check.ps1` uses `.venv\Scripts\python.exe` and exits if
+the venv or Ruff is missing; otherwise it runs the same three checks as CI:
+
+1. `python -m py_compile jarvis.py hud.py doctor.py`
+2. `python -m ruff check .`
+3. `python -m unittest discover -s tests -v`
+
+Ruff is configured in `pyproject.toml` for Python 3.12 with a 100-character line limit and a conservative
+bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **59 tests** in
+three files:
+
+- `tests/test_action_utils.py` — JSON extraction, plan normalisation, URL/username/keys/direction
+  validation, booleans and integer coercion.
+- `tests/test_doctor.py` — module lookup, `espeak-ng` discovery and HUD port scanning.
+- `tests/test_hud.py` — event fan-out, stats collection with partial failures, and HUD window lifecycle.
+
+Optional git hooks are defined in `.pre-commit-config.yaml`: after installing `pre-commit` separately and
+running `pre-commit install`, commits run `python -m ruff check .` and
+`python -m unittest discover -s tests -v`.
 
 ## Configuration
 
