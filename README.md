@@ -379,6 +379,19 @@ success or failure. `lock_screen` calls `LockWorkStation` with no spoken confirm
 state. `ip_address` opens a UDP socket to `8.8.8.8:80` and reports the local interface address Windows
 selects; failures produce a short spoken error instead of raising.
 
+### Settings pages and system tools
+
+`open_settings_page` accepts `network`, `wifi`, `sound`, `display`, `apps`, `privacy`, `accounts`, `time`,
+`update`, `bluetooth` or `personalization`, maps each to its `ms-settings:` page, and falls back to a close
+alias match (cutoff 0.6). An unknown page makes Jarvis say it doesn't know that settings page.
+
+| Action | Behaviour |
+| --- | --- |
+| `open_control_panel` | Runs `control`. |
+| `open_device_manager` | Runs `devmgmt.msc`. |
+| `open_task_manager` | Runs `taskmgr`. |
+| `open_command_prompt_admin` | Starts `cmd` with `-Verb RunAs`; Windows shows the normal UAC prompt. |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
