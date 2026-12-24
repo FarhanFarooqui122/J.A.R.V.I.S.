@@ -235,6 +235,22 @@ The shapes the model is allowed to send (from the `SYSTEM` prompt in `jarvis.py`
 
 Every reply also carries a `say` string, which is what gets spoken back to you.
 
+### Validation and defaults
+
+Handlers pass model fields through the pure helpers in `action_utils.py`:
+
+| Helper | Behaviour |
+| --- | --- |
+| `extract_json_object(text)` | Returns the first complete JSON object found in a string (ignoring prose and malformed braces), or `None`. |
+| `normalize_plan(payload)` | Coerces a reply into `{"say": str, "actions": [dict]}`: non-dict payloads yield empty `say`/`actions`, non-string `say` becomes `""`, a non-list `actions` becomes `[]`, and only dict actions with a non-blank string `action` survive. |
+| `normalize_web_url(value)` | Requires a string; strips it, rejects blanks and embedded whitespace, adds `https://` when no scheme is present (so `host:port` works), allows only `http`/`https` with a netloc, and rejects non-web schemes such as `javascript:`, `mailto:` and `ftp:`. |
+| `normalize_volume_direction(value)` | Lowercases `up`/`down`/`mute`; missing (`None`) defaults to `up`; unknown values return `None`. |
+| `normalize_scroll_direction(value)` | Lowercases `up`/`down`/`left`/`right`/`top`/`bottom`; missing defaults to `down`; unknown values return `None`. |
+| `normalize_keys(value)` | Accepts `"ctrl+t"` or a list/tuple; lowercases and strips parts, drops non-string list entries, and returns a 1–4 key list or `[]`. |
+| `as_bool(value)` | True for `True`, non-zero numbers, and strings `1`/`true`/`yes`/`on` (case-insensitive); false for everything else. |
+| `coerce_int(value)` | Returns an int for ints, whole-number floats and integer strings; rejects bools, fractions and non-numeric values (`None`). |
+| `normalize_instagram_user(value)` | For strings only, strips surrounding whitespace, leading `@` characters and internal spaces, then accepts 1–30 characters from `[A-Za-z0-9._]`; otherwise returns `""`. |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
