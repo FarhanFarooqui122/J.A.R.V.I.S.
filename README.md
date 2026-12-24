@@ -189,6 +189,15 @@ Everything up to the LLM runs locally on the CPU:
 The mic is stopped while Jarvis speaks so he cannot transcribe himself, and `--text` skips this whole
 pipeline in favour of typed commands.
 
+### Capturing and transcribing
+
+`listen_once()` sets the HUD to `listening`, asks `record_command()` for audio, then passes it to
+`transcribe()`. Clips whose peak amplitude is below `0.01` are ignored before transcription, so silence
+never becomes invented words; clips above that threshold are rescaled toward a 0.9 peak with at most a 10×
+boost. Whisper runs with `language="en"`, `beam_size=5`, VAD filtering, `condition_on_previous_text=False`
+and a short command prompt (`STT_HINT`) to steer it toward the expected vocabulary. Segments with
+`no_speech_prob >= 0.6` are dropped, and a transcript shorter than two characters counts as nothing heard.
+
 ### Speech output
 
 `speak()` prints the line, tells the HUD it is `speaking`, then plays it:
