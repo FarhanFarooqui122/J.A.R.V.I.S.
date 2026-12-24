@@ -394,12 +394,36 @@ It prints the path it took (`LLM: … (4-bit, GPU)` or `LLM: … (CPU)`), and th
 exception, so a missing `bitsandbytes` is obvious from the console.
 
 ## HUD
-The Stark-style window is plain HTML served by `hud.py` — no extra installs beyond `psutil` (optional):
 
-- Binds `127.0.0.1` on the first free port in **8765–8775** and opens it in Edge app mode, fullscreen.
-- Streams live events over SSE at `/events`: `state` (`idle` / `listening` / `thinking` / `speaking` / `error`) plus `level` for the voice meter.
-- `/show` and `/hide` toggle the window; `python jarvis.py --no-hud` skips it entirely.
-- `psutil` only powers the CPU/RAM panel — everything else works without it.
+The Stark-style window is plain HTML served by `hud.py` — no build step and no extra installs beyond optional
+`psutil`:
+
+- `hud.start()` binds `127.0.0.1` on the first free port in **8765–8775**, starts a daemon HTTP server, and
+  opens it in Edge app mode, fullscreen (`msedge --app=<url> --start-fullscreen`); if Edge cannot be launched
+  it falls back to the default browser. `hud.start(fullscreen=False)` opens a windowed app instead.
+- If no port is free, `start()` prints `HUD: no free port` and returns `None`; Jarvis keeps running without
+  the HUD.
+- `hud.stop()` terminates the Edge window process and shuts the server down.
+- `/show` and `/hide` toggle the window; `python jarvis.py --no-hud` skips the HUD server and window entirely.
+- `psutil` powers only the stats panel (the page polls `/stats` every 2 seconds) — everything else works
+  without it.
+
+| Endpoint | Response |
+| --- | --- |
+| `/` and any unknown path | `hud.html` as `text/html; charset=utf-8`. |
+| `/events` | Server-Sent Events stream (`text/event-stream`), with a `: ping` comment every 15 seconds. |
+| `/show`, `/hide` | Opens/closes the HUD window and returns `{"ok":true}`. |
+| `/stats` | JSON with `cpu` and `ram` percentages, plus `bat` when a battery is present; individual sensor failures are omitted and without `psutil` it returns `{}`. |
+
+`/events` sends `data: {...}` frames with a `type`:
+
+| `type` | Fields | Meaning |
+| --- | --- | --- |
+| `state` | `v` | `idle`, `listening`, `thinking`, `speaking` or `error`. |
+| `level` | `v` (rounded to 3 decimals), optional `bands` | Voice/playback meter in the 0–1 range. |
+| `user` | `text` | Transcript of the typed or spoken command. |
+| `jarvis` | `text` | Reply being spoken. |
+| `action` | `name`, `arg` | Action dispatch; `arg` is the first non-`action` field value as a string. |
 
 ## Safety and privacy
 
