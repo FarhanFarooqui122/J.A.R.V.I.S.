@@ -277,6 +277,16 @@ Optional git hooks are defined in `.pre-commit-config.yaml`: after installing `p
 running `pre-commit install`, commits run `python -m ruff check .` and
 `python -m unittest discover -s tests -v`.
 
+### Continuous integration and repository automation
+
+`.github/workflows/ci.yml` runs on every push to `main` and on pull requests. On `ubuntu-latest` with
+Python 3.12 it installs `requirements-dev.txt` and runs the same compile, Ruff and unit-test commands; it
+does not install runtime dependencies or load models.
+
+Dependabot checks the `pip` ecosystem and GitHub Actions weekly, with up to five open pull requests per
+ecosystem (labelled `dependencies`, plus `github-actions` for Actions). `.github/` also contains the
+pull-request template and the bug-report and feature-request issue templates.
+
 ## Configuration
 
 Everything configurable lives at the top of `jarvis.py`:
