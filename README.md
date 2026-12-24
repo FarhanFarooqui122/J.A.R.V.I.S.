@@ -116,7 +116,8 @@ pip install -r requirements.txt
 
 Install the espeak-ng `.msi` before the first run, otherwise Kokoro falls back to `pyttsx3`.
 
-The first launch downloads the Whisper, Qwen and Kokoro models, so give it a few minutes.
+The first launch downloads the Qwen and Kokoro models; the first voice-mode run also downloads openWakeWord
+and Whisper, so give it a few minutes.
 
 ## Run
 
@@ -393,6 +394,35 @@ Anything not in the alias table is matched as a partial/fuzzy substring of the r
 It prints the path it took (`LLM: … (4-bit, GPU)` or `LLM: … (CPU)`), and the fallback message includes the
 exception, so a missing `bitsandbytes` is obvious from the console.
 
+### Model stack, downloads and cache
+
+| Stage | Default | Runs on |
+| --- | --- | --- |
+| Wake word | openWakeWord `hey_jarvis` (ONNX) | CPU |
+| Speech-to-text | faster-whisper `small` (`int8`) | CPU |
+| Planning | `Qwen/Qwen2.5-3B-Instruct` in 4-bit | GPU (CUDA) |
+| Speech | Kokoro `bm_george` | CPU (24 kHz); `pyttsx3` fallback |
+
+At import, Jarvis loads Qwen via `load_llm()` and initialises Kokoro (falling back to `pyttsx3`); the first
+voice-mode run also calls `load_ears()`, which downloads the openWakeWord models and loads Whisper on CPU.
+Later launches reuse the cached files. Whisper, Qwen and Kokoro use the Hugging Face cache
+(`%USERPROFILE%\.cache\huggingface\hub` by default on Windows); set `HF_HOME` before launching to move it,
+or delete a model directory to force a fresh download. openWakeWord downloads its feature, VAD and bundled
+wake-word models (including `hey_jarvis`) through `openwakeword.utils.download_models()` into the installed
+package's `resources/models` directory.
+
+Rough VRAM guidance:
+
+| GPU memory | Suggested setup |
+| --- | --- |
+| 4 GB (tested: RTX 3050) | Default 3B 4-bit; keep Whisper and wake word on CPU. |
+| 6–8 GB | Default configuration with more headroom. |
+| 2 GB | Set `LLM_MODEL` to `Qwen/Qwen2.5-1.5B-Instruct` and close other GPU apps. |
+| No NVIDIA GPU | CUDA is unavailable, so the loader uses the 1.5B fallback in fp32 on CPU; replies are slower. |
+
+Model and voice constants are read at import time; restart Jarvis after changing `WHISPER_MODEL`,
+`LLM_MODEL`, `FALLBACK_MODEL`, `TTS_VOICE` or `WAKE_WORD`.
+
 ## HUD
 
 The Stark-style window is plain HTML served by `hud.py` — no build step and no extra installs beyond optional
@@ -473,7 +503,7 @@ warnings.
 | Microphone hears nothing | Allow microphone access for the terminal in Windows privacy settings and make the right input device the default. Run `python jarvis.py --text` to test the rest of the pipeline |
 | It keeps responding after a command | By design when `ALWAYS_LISTEN` is on — say "go to sleep" to stop |
 | HUD doesn't open | Check the port printed at startup; `hud.py` picks the first free port on `127.0.0.1` |
-| Model download is slow | First run only; models are cached under your Hugging Face cache directory |
+| Model download is slow | First run only; Hugging Face models are cached on disk (see [Models, downloads and cache](#model-stack-downloads-and-cache)) |
 | "Go to my Instagram profile / saved posts" does nothing | Those two need `INSTAGRAM_USER` set; otherwise it says "Set your Instagram username in the config first." |
 | An app name isn't recognised | Add an alias to the `APPS` dict at the top of `jarvis.py` (e.g. `"notepad": "notepad"`), then restart |
 
