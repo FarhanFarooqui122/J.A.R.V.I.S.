@@ -516,6 +516,15 @@ Everything configurable lives at the top of `jarvis.py`:
 | `FOLLOWUP_SECONDS` | `8` | Wait in seconds for speech to start; in one-shot mode (`ALWAYS_LISTEN = False`) the first try after the wake word uses 4 s instead |
 | `INSTAGRAM_USER` | `""` | Your username, enables "my profile" and "saved posts" |
 | `BROWSER` | `chrome` | `msedge` for Edge; used for searches and sites |
+| `SAMPLE_RATE` | `16000` | Microphone sample rate in Hz |
+| `CHUNK` | `1280` | Samples per audio frame (80 ms at 16 kHz, the size openWakeWord expects) |
+| `SILENCE_SECONDS` | `1.2` | Quiet time that ends a recording |
+| `MAX_RECORD_SECONDS` | `10` | Cap on the whole wait-for-speech and recording cycle |
+| `SLEEP_PHRASES` | regex | Phrases that end continuous listening: "go to sleep", "stop listening", "standby"/"stand by" and "sleep mode" |
+
+`LLM_MODEL` accepts other Hugging Face chat models; the source comments also list
+`Qwen/Qwen3-4B-Instruct-2507` (about 2.8 GB VRAM), noting it is tight on a 4 GB card. Model and voice
+changes take effect on the next launch.
 
 ### Window names
 
