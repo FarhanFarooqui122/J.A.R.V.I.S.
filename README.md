@@ -379,6 +379,18 @@ The check is a plain substring test on the lowercased title, so "Windows PowerSh
 
 ## Troubleshooting
 
+For a quick, read-only environment check, run:
+
+```powershell
+python doctor.py
+```
+
+It loads no models and prints `[ OK ]`, `[WARN]` or `[FAIL]` lines for Python 3.12+, `hud.html`, the core
+packages, recommended packages (`bitsandbytes`, `pyttsx3`, `psutil`, `PySide6`), `espeak-ng` (on `PATH` or
+in the default install locations), CUDA/GPU memory and free HUD ports in 8765–8775. It exits `1` when a
+required item fails (including Python or `hud.html`) and `0` otherwise, even if optional pieces produce
+warnings.
+
 | Symptom | Fix |
 | --- | --- |
 | Wake word never fires, or fires too often | Tune `WAKE_THRESHOLD` (default `0.5` — lower is more sensitive, higher gives fewer false triggers) |
