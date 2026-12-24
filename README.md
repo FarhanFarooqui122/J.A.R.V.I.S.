@@ -414,7 +414,12 @@ Anything not in the alias table is matched as a partial/fuzzy substring of the r
 | `medium` | 8 | 0.12 s |
 | `large` | 16 | 0.05 s |
 
-"Keep scrolling" / auto-scroll runs the same notches on a background thread until `stop_scroll`.
+"Keep scrolling" / auto-scroll runs the same notches on a background thread until `stop_scroll`, the next
+command, or a 90-second safety cap. `amount` can also be a whole number of notches, clamped to 1–50; a
+non-integer string falls back to 8 notches. `top` and `bottom` use `Ctrl+Home` / `Ctrl+End` for an instant
+jump instead of repeating (continuous mode applies only to up/down/left/right). Before scrolling, the
+pointer is moved to the centre of the active window if it is outside that window, since the mouse wheel
+goes to whatever is under the pointer. Each notch is `WHEEL = 120` pyautogui units.
 
 ### Model loading
 
