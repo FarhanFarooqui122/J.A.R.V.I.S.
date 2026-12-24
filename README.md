@@ -132,6 +132,28 @@ Or use the helper script, which forwards any of the flags above:
 .\run.ps1 --text
 ```
 
+### CLI flags and exit behaviour
+
+`jarvis.py` accepts only two flags: `--text` skips microphone capture and reads typed commands (`exit`,
+`quit` or EOF ends the loop), while `--no-hud` skips both the HUD server and window. `run.ps1` forwards all
+arguments and returns `jarvis.py`'s exit code. Models load at import time, before arguments are parsed, so
+`--help` still pays the full startup cost.
+
+`Ctrl+C` prints `Bye.`, stops the HUD and exits normally; typed `exit`/`quit`, EOF in text mode and the
+spoken `exit` action do the same. Fatal errors are not swallowed, so Python's non-zero exit status is
+preserved while the `finally` block still stops the HUD. See [docs/CLI.md](docs/CLI.md) for a sample
+`--text` session.
+
+### Environment variables
+
+The app itself reads no environment variables; all settings are Python constants in `jarvis.py`. Two
+third-party variables are still useful:
+
+| Variable | Effect |
+| --- | --- |
+| `HF_HOME` | Moves the Hugging Face cache used by Whisper, Qwen and Kokoro. |
+| `CUDA_VISIBLE_DEVICES` | Restricts which NVIDIA GPU PyTorch sees. |
+
 ## Example commands
 
 | Say this | What happens |
