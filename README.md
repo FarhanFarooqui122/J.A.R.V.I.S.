@@ -361,6 +361,24 @@ The `instagram` action takes `section` (default `home`) and an optional `user`.
 `reel` brings a supported browser window to the front, then sends Down for `next` (the default) and Up for
 `previous`; without a browser from `BROWSER_TAGS` it says it doesn't see a browser window.
 
+### Power, recycle bin and system info
+
+`system_power` uses `mode`, with aliases in parentheses:
+
+| `mode` | Effect |
+| --- | --- |
+| `shutdown` (`shut down`) | Runs `shutdown /s /t 60` — 60 seconds to cancel. |
+| `restart` (`reboot`) | Runs `shutdown /r /t 60`. |
+| `sleep` | Runs `rundll32.exe powrprof.dll,SetSuspendState 0,1,0`. |
+| `hibernate` | Runs `shutdown /h`. |
+| `cancel` (`abort`) | Runs `shutdown /a` to abort a pending shutdown. |
+
+`empty_recycle_bin` runs PowerShell `Clear-RecycleBin -Force -ErrorAction SilentlyContinue` and reports
+success or failure. `lock_screen` calls `LockWorkStation` with no spoken confirmation. `system_info` needs
+`psutil` and reads a one-shot CPU sample (0.2 s), RAM, C: disk usage and optional battery percentage/plugged
+state. `ip_address` opens a UDP socket to `8.8.8.8:80` and reports the local interface address Windows
+selects; failures produce a short spoken error instead of raising.
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
