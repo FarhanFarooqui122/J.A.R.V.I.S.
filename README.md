@@ -299,6 +299,28 @@ Short time and date questions (three words or fewer, or containing a question wo
 | `.python-version` | Python 3.12 |
 | `.gitignore` | Keeps `.venv/`, caches, `.env`, logs, outputs, backups and editor files out of git |
 
+### Runtime threads and error boundaries
+
+Models load at import time, before command-line arguments are parsed, so startup can take a while on the
+first run. After startup:
+
+| Thread | Started by | Role |
+| --- | --- | --- |
+| Main | process start | Voice or text loop; `think()` planning and action dispatch run synchronously in order. |
+| HUD server | `hud.start()` | Daemon `ThreadingHTTPServer` serving the page, `/events`, `/stats`, `/show` and `/hide`. |
+| Level pulse | `speak()` | One short-lived daemon per Kokoro audio segment emits `level` (with `bands`) to the HUD. |
+| Auto-scroll | `scroll(..., continuous=true)` | Daemon repeats wheel notches until `stop_scroll`, the next command clears the event, or the 90-second safety cap expires. |
+
+Error boundaries:
+
+| Boundary | Behaviour |
+| --- | --- |
+| Model call | An exception from `think()` is caught by `run_command()`, HUD state becomes `error`, and Jarvis says "Sorry, I didn't catch that properly." |
+| Unknown action | Logged as `Unknown action:` and skipped; remaining actions still run. |
+| Action handler | Exception is logged as `Action failed:`; Jarvis says "That one failed." and continues with the next action. |
+| Speech | Any Kokoro/pyttsx3 error prints `(speech failed)` and resets HUD state to `idle`. |
+| Shutdown | `Ctrl+C`, spoken `exit` and typed `exit`/`quit` reach `finally: hud.stop()`; fatal errors keep their non-zero exit status. |
+
 ## Development checks
 
 After running `setup.ps1`, install the development-only tooling and run the full local check:
