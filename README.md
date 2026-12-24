@@ -346,6 +346,21 @@ otherwise it sends Ctrl+T.
 | `browser_action` | `cmd`: `refresh` (Ctrl+R), `back` (Alt+Left), `forward` (Alt+Right), `zoom in` (Ctrl+=), `zoom out` (Ctrl+-), `zoom reset` (Ctrl+0), `bookmark` (Ctrl+D), `history` (Ctrl+H), `downloads` (Ctrl+J), `incognito` (Ctrl+Shift+N). Any other value gets a spoken error. |
 | `browser_type` | `target: "youtube"` / `"yt"` opens YouTube results for `text`. Any other target uses the Chrome/omnibox path: focus or open a browser, open a new tab, type into the address bar and press Enter. Empty `text` asks what to type. |
 
+### Instagram and reels
+
+The `instagram` action takes `section` (default `home`) and an optional `user`.
+
+- If `user` is non-empty, it is validated with `normalize_instagram_user()`; a valid name opens that profile
+  instead of the requested section, while an invalid one gets a spoken error.
+- `profile` and `saved` open your own pages and require `INSTAGRAM_USER` in `jarvis.py`; without it Jarvis
+  says "Set your Instagram username in the config first." `saved` uses `/saved/`.
+- Built-in sections: `home` (`/`), `messages` (`/direct/inbox/`; `dms` and `inbox` are also accepted),
+  `explore` (`/explore/`), `reels` (`/reels/`) and `notifications` (`/accounts/activity/`). An unknown
+  section gets a spoken error.
+
+`reel` brings a supported browser window to the front, then sends Down for `next` (the default) and Up for
+`previous`; without a browser from `BROWSER_TAGS` it says it doesn't see a browser window.
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
