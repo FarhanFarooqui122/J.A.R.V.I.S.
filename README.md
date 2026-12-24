@@ -133,6 +133,10 @@ Or use the helper script, which forwards any of the flags above:
 .\run.ps1 --text
 ```
 
+> **Command Prompt (`cmd.exe`) note:** cmd does not execute `.ps1` scripts; typing `.\run.ps1` there opens
+> the script in an editor. From cmd use `powershell -ExecutionPolicy Bypass -File .\run.ps1` (put flags after
+> the script name), or run `.venv\Scripts\python.exe jarvis.py` directly.
+
 ### CLI flags and exit behaviour
 
 `jarvis.py` accepts only two flags: `--text` skips microphone capture and reads typed commands (`exit`,
