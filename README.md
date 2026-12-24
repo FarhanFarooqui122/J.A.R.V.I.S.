@@ -304,6 +304,15 @@ Clipboard and editing actions take no extra fields:
 | `undo` | Ctrl+Z | "Undone." |
 | `redo` | Ctrl+Y | "Redone." |
 
+### Volume, media, waiting and screenshots
+
+| Action | Behaviour |
+| --- | --- |
+| `volume` | `direction` is normalised to `up` / `down` / `mute`; an omitted direction defaults to `up`, while an unknown one gets an error. `mute` presses the mute key once; `up` / `down` repeat `steps` times (`5` by default, clamped to 1–50; non-numeric values fall back to 5). |
+| `media` | `key` is `playpause` (default), `nexttrack` or `prevtrack`; missing or unknown keys fall back to `playpause`. |
+| `wait` | Sleeps for `seconds` (float, default `1`, clamped to 0–10; invalid values use `1`). |
+| `screenshot` | Saves `jarvis_<unix timestamp>.png` into the user's `Pictures` folder, creating it if needed, with no spoken reply. |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
