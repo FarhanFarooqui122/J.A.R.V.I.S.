@@ -282,6 +282,28 @@ folder should I open?"
 `start "" <browser> "<url>"`; if that command fails, it falls back to `webbrowser.open()`. Google and YouTube
 searches build their usual search URLs and open them the same way.
 
+### Typing, key combos, clipboard and editing
+
+`type_text` waits 0.5 s, then refuses to type into a PowerShell, Command Prompt or Jarvis window
+(`"powershell"` / `"command prompt"` in the title, or a title starting with `j.a.r.v.i.s`), speaking
+"Click the window you want me to type in first." With `search_box: true` it presses `/` to focus a site's
+search box and waits 0.3 s — skipped on a New Tab page. It writes `text` at a 0.02 s interval and presses
+Enter when `enter: true` is truthy.
+
+`press_keys` accepts a chord string such as `"ctrl+t"` or a list, normalises it to 1–4 keys, and calls
+`pyautogui.hotkey`; an empty or invalid combination gets "I need a valid key combination."
+
+Clipboard and editing actions take no extra fields:
+
+| Action | Keys | Spoken reply |
+| --- | --- | --- |
+| `clipboard_copy` | Ctrl+C | "Copied." |
+| `clipboard_paste` | Ctrl+V | "Pasted." |
+| `clipboard_cut` | Ctrl+X | "Cut." |
+| `select_all` | Ctrl+A | "Selected all." |
+| `undo` | Ctrl+Z | "Undone." |
+| `redo` | Ctrl+Y | "Redone." |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
