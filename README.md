@@ -257,7 +257,7 @@ Short time and date questions (three words or fewer, or containing a question wo
 
 ## Project layout
 
-| File | Purpose |
+| Path | Purpose |
 | --- | --- |
 | `jarvis.py` | Entry point: wake word, STT, LLM prompt, action dispatch, TTS, settings |
 | `action_utils.py` | Pure validators for model JSON, URLs, key combinations, booleans and integers |
@@ -267,8 +267,20 @@ Short time and date questions (three words or fewer, or containing a question wo
 | `run.ps1` | Launches `jarvis.py` from `.venv` and forwards command-line flags |
 | `doctor.py` | Read-only environment check for Python, packages, espeak-ng, CUDA and HUD ports |
 | `check.ps1` | Runs the CI checks locally: `py_compile`, Ruff and the unit tests |
-| `requirements.txt` | Python dependencies |
-| `.gitignore` | Keeps `.venv/`, caches, logs and backups out of git |
+| `requirements.txt` | Runtime Python dependencies (PyTorch is installed separately) |
+| `requirements-dev.txt` | `ruff>=0.6` for local checks and CI |
+| `pyproject.toml` | Tooling-only Ruff config (Python 3.12, line length 100); the app runs from source |
+| `.pre-commit-config.yaml` | Optional local hooks for Ruff and the unit tests |
+| `tests/` | Unit tests for `action_utils.py`, `doctor.py` and `hud.py` (59 tests) |
+| `docs/` | Deep-dive guides: configuration, CLI, models, HUD, architecture, voice pipeline, troubleshooting, adding actions and action reference |
+| `.github/` | CI workflow, Dependabot config, pull-request template and bug/feature issue templates |
+| `CONTRIBUTING.md` | Contribution workflow and conventions |
+| `SECURITY.md` | Security model, scope and private vulnerability-reporting steps |
+| `CHANGELOG.md` | Dated history of notable changes |
+| `.editorconfig` | UTF-8/LF conventions; 4-space Python and PowerShell, 2-space HTML/CSS/JS/JSON/YAML |
+| `.gitattributes` | Normalises text to LF, checks out PowerShell/batch scripts as CRLF and marks binary assets |
+| `.python-version` | Python 3.12 |
+| `.gitignore` | Keeps `.venv/`, caches, `.env`, logs, outputs, backups and editor files out of git |
 
 ## Development checks
 
