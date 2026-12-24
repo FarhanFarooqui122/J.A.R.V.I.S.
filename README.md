@@ -178,9 +178,9 @@ Everything up to the LLM runs locally on the CPU:
 | --- | --- |
 | Wake word | openWakeWord, model `hey_jarvis` (ONNX). Triggers when the score passes `WAKE_THRESHOLD` (0.5); scores above 0.15 are printed so you can see how close it was |
 | Calibration | The first second of mic audio sets the voice threshold to `max(300, mean × 2.5)` |
-| Recording | 80 ms frames (`CHUNK = 1280` samples at 16 kHz). Speech has to start within 8 s (`FOLLOWUP_SECONDS`) when `ALWAYS_LISTEN` is on, 4 s otherwise; the recording ends after 1.2 s of quiet (`SILENCE_SECONDS`) and is capped at 10 s (`MAX_RECORD_SECONDS`) |
+| Recording | 80 ms frames (`CHUNK = 1280` samples at 16 kHz). Waiting for speech to start is `FOLLOWUP_SECONDS` (8 s), except the first try after the wake word when `ALWAYS_LISTEN` is off uses 4 s; the whole capture is capped at 10 s (`MAX_RECORD_SECONDS`). Once speech starts, recording ends after 1.2 s of quiet (`SILENCE_SECONDS`) |
 | Transcription | Whisper `small`, CPU, `int8` |
-| Staying awake | `ALWAYS_LISTEN = True` keeps him taking commands after "Hey Jarvis" until a `SLEEP_PHRASES` match ("go to sleep", "stop listening", "standby", "sleep mode"); `False` falls back to the one-shot timeout |
+| Staying awake | `ALWAYS_LISTEN = True` keeps him taking commands after "Hey Jarvis" until a `SLEEP_PHRASES` match ("go to sleep", "stop listening", "standby", "sleep mode"). `False` waits 4 s for the first command and then `FOLLOWUP_SECONDS` between commands; a silent window returns to wake-word standby |
 
 The mic is stopped while Jarvis speaks so he cannot transcribe himself, and `--text` skips this whole
 pipeline in favour of typed commands.
@@ -373,7 +373,7 @@ Everything configurable lives at the top of `jarvis.py`:
 | `FALLBACK_MODEL` | `Qwen/Qwen2.5-1.5B-Instruct` | Used automatically if the 4-bit load fails |
 | `TTS_VOICE` | `bm_george` | British male; try `bm_lewis` or `am_adam` |
 | `ALWAYS_LISTEN` | `True` | Keep listening until "go to sleep" |
-| `FOLLOWUP_SECONDS` | `8` | Follow-up window when `ALWAYS_LISTEN` is `False` |
+| `FOLLOWUP_SECONDS` | `8` | Wait in seconds for speech to start; in one-shot mode (`ALWAYS_LISTEN = False`) the first try after the wake word uses 4 s instead |
 | `INSTAGRAM_USER` | `""` | Your username, enables "my profile" and "saved posts" |
 | `BROWSER` | `chrome` | `msedge` for Edge; used for searches and sites |
 
