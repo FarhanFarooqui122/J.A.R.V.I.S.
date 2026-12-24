@@ -332,6 +332,20 @@ rules are under [Window closing](#window-closing).
 | `task_view` | Sends Win+Tab. |
 | `action_center` | Sends Win+A. |
 
+### Browser tabs and controls
+
+Tab actions need a supported browser window (`BROWSER_TAGS`: Chrome, Edge, Firefox, Brave or Opera). If
+none is open, they say "I don't see a browser window." `new_tab` opens Google instead when no browser exists;
+otherwise it sends Ctrl+T.
+
+| Action | Behaviour |
+| --- | --- |
+| `close_tab` | `number` (1–8) takes precedence over `name`; with neither, it closes the active tab. A `name` searches by cycling up to 40 tabs with Ctrl+Tab, stopping after a full loop; closing sends Ctrl+W. Out-of-range numbers say tabs one to eight only. |
+| `switch_tab` | `direction` (`next` / `previous`) takes precedence over `number` (1–9, with 9 jumping to the last tab), then `name` (same cycling search). |
+| `reopen_tab` | Sends Ctrl+Shift+T. |
+| `browser_action` | `cmd`: `refresh` (Ctrl+R), `back` (Alt+Left), `forward` (Alt+Right), `zoom in` (Ctrl+=), `zoom out` (Ctrl+-), `zoom reset` (Ctrl+0), `bookmark` (Ctrl+D), `history` (Ctrl+H), `downloads` (Ctrl+J), `incognito` (Ctrl+Shift+N). Any other value gets a spoken error. |
+| `browser_type` | `target: "youtube"` / `"yt"` opens YouTube results for `text`. Any other target uses the Chrome/omnibox path: focus or open a browser, open a new tab, type into the address bar and press Enter. Empty `text` asks what to type. |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
