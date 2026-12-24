@@ -265,6 +265,23 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | `coerce_int(value)` | Returns an int for ints, whole-number floats and integer strings; rejects bools, fractions and non-numeric values (`None`). |
 | `normalize_instagram_user(value)` | For strings only, strips surrounding whitespace, leading `@` characters and internal spaces, then accepts 1–30 characters from `[A-Za-z0-9._]`; otherwise returns `""`. |
 
+### Opening apps, sites and folders
+
+`open_app` lowercases and strips `name`; a blank name asks "Which app should I open?" It looks up `APPS`,
+which includes `chrome` / `browser` / `google chrome`, `edge`, `firefox`, `notepad`, `calculator`, `paint`,
+`vs code` / `vscode` / `code` / `visual studio code`, `spotify`, `explorer` / `file explorer`, `terminal`,
+`command prompt` / `cmd`, `powershell`, `word`, `excel`, `powerpoint`, `settings` and `task manager`. An exact
+miss tries `difflib` fuzzy matching (cutoff 0.75); if that fails, the raw spoken name is launched. A non-zero
+launch result says "I can't find an app called <name>."
+
+`open_folder` accepts the six named folders (`downloads`, `documents`, `desktop`, `pictures`, `music`,
+`videos` under the user profile) or any typed path, and opens it with `explorer`; a blank path asks "Which
+folder should I open?"
+
+`open_website` normalises the URL with `normalize_web_url()` and opens it through `BROWSER` using
+`start "" <browser> "<url>"`; if that command fails, it falls back to `webbrowser.open()`. Google and YouTube
+searches build their usual search URLs and open them the same way.
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
