@@ -313,6 +313,25 @@ Clipboard and editing actions take no extra fields:
 | `wait` | Sleeps for `seconds` (float, default `1`, clamped to 0–10; invalid values use `1`). |
 | `screenshot` | Saves `jarvis_<unix timestamp>.png` into the user's `Pictures` folder, creating it if needed, with no spoken reply. |
 
+### Window matching and window controls
+
+`find_window(name)` translates through `WINDOW_ALIASES` when the name is known, then checks non-empty window
+titles for a case-insensitive substring match in window order. If none match, it falls back to
+`difflib.get_close_matches` (cutoff 0.5). `switch_window` asks if `name` is blank and says it can't find the
+window when nothing matches; on success it restores a minimized window and activates it. `close_window`
+rules are under [Window closing](#window-closing).
+
+| Action | Effect |
+| --- | --- |
+| `window_maximize` / `window_restore` | Maximizes or restores the active window; reports if there is no active window or the call fails. |
+| `window_snap` | `side: "left"` (default) sends Win+Left; `"right"` sends Win+Right; anything else asks for left or right. |
+| `minimize_all` | Sends Win+M. |
+| `restore_all` | Sends Win+Shift+M. |
+| `show_desktop` | Sends Win+D. |
+| `toggle_fullscreen` | Presses F11. |
+| `task_view` | Sends Win+Tab. |
+| `action_center` | Sends Win+A. |
+
 ## How replies are handled
 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
