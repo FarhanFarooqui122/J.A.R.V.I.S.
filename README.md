@@ -214,19 +214,23 @@ Every reply also carries a `say` string, which is what gets spoken back to you.
 
 ## How replies are handled
 
-`think()` allows 200 new tokens, takes the first `{...}` block it finds (greedy, across newlines) and parses
-it as JSON. Everything downstream trusts that one shape, so the failure modes are short:
+`think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
+reply for the first complete JSON object, ignoring prose and malformed braces. If none is found, the raw
+reply (first 200 characters) becomes `say` with an empty `actions` list. A valid object is passed through
+`normalize_plan()` before dispatch, so the failure modes are short:
 
 | Case | What happens |
 | --- | --- |
-| Reply has no `{...}` at all | The whole reply (first 200 characters) becomes `say`, with no actions |
-| JSON is malformed | `run_command` catches it, turns the HUD to `error` and says "Sorry, I didn't catch that properly." |
+| Reply has no complete JSON object | The whole reply (first 200 characters) becomes `say`, with no actions and no HUD error |
+| Model call raises | `run_command()` catches the exception, turns the HUD to `error` and says "Sorry, I didn't catch that properly." |
 | Unknown action name | Logged as `Unknown action:` and skipped — the remaining actions in the list still run |
 | An action raises | Logged as `Action failed:`, he says "That one failed.", and carries on with the next action |
 
-Time and date questions never reach the model: `quick_answer()` formats them from the system clock
-("It's 7:42 PM.", "Today is Friday, 20 November 2026.") — unless the sentence also contains a command verb
-like open/search/play, in which case it goes to the LLM as normal.
+Short time and date questions (three words or fewer, or containing a question word such as
+`what`/`which`/`current`/`tell`) are answered locally by `quick_answer()` from the system clock
+("It's 7:42 PM.", "Today is Friday, 20 November 2026."). The time match ignores `timer`, `sometime` and
+`sometimes`. If the sentence contains a command verb such as `open`, `search`, `play`, `google`,
+`youtube`, `type`, `set` or `remind`, it goes to the LLM as normal.
 
 ## Project layout
 
