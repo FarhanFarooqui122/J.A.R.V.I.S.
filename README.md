@@ -279,8 +279,10 @@ launch result says "I can't find an app called <name>."
 folder should I open?"
 
 `open_website` normalises the URL with `normalize_web_url()` and opens it through `BROWSER` using
-`start "" <browser> "<url>"`; if that command fails, it falls back to `webbrowser.open()`. Google and YouTube
-searches build their usual search URLs and open them the same way.
+`start "" <browser> "<url>"`; if that command fails, it falls back to `webbrowser.open()`. The quote,
+backslash, control-character and whitespace checks in `normalize_web_url()` keep a crafted value from
+escaping that quoted shell argument; an invalid or unsafe URL gets "That doesn't look like a web address."
+Google and YouTube searches build their usual search URLs and open them the same way.
 
 ### Typing, key combos, clipboard and editing
 
