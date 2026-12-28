@@ -611,7 +611,9 @@ The Stark-style window is plain HTML served by `hud.py` — no build step and no
   it falls back to the default browser. `hud.start(fullscreen=False)` opens a windowed app instead.
 - If no port is free, `start()` prints `HUD: no free port` and returns `None`; Jarvis keeps running without
   the HUD.
-- `hud.stop()` terminates the Edge window process and shuts the server down.
+- `hud.stop()` terminates the Edge window process, then shuts the HTTP server down and closes its listening
+  socket (`server_close()`), so repeated start/stop cycles release the bound port. Cleanup errors are swallowed
+  and the server reference is cleared even if shutdown fails.
 - `/show` and `/hide` toggle the window; `python jarvis.py --no-hud` skips the HUD server and window entirely.
 - `psutil` powers only the stats panel (the page polls `/stats` every 2 seconds) — everything else works
   without it.
