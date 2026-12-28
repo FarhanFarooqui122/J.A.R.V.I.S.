@@ -52,7 +52,10 @@ def normalize_web_url(value: Any) -> str:
     if not isinstance(value, str):
         return ""
     url = value.strip()
-    if not url or any(char.isspace() for char in url):
+    if not url or any(
+        char.isspace() or ord(char) < 0x20 or ord(char) == 0x7F or char in {'"', "'", "\\"}
+        for char in url
+    ):
         return ""
     if "://" not in url:
         # Reject explicit schemes such as javascript:, mailto: and ftp:, but keep host:port.
@@ -134,6 +137,6 @@ def normalize_plan(payload: Any) -> dict[str, Any]:
             continue
         name = action.get("action")
         if isinstance(name, str) and name.strip():
-            actions.append(action)
+            actions.append({**action, "action": name.strip()})
 
     return {"say": say.strip(), "actions": actions}

@@ -76,6 +76,16 @@ class NormalizeWebUrlTests(unittest.TestCase):
         for value in ("", "   ", "https://", "http://", "not a url", None, 42):
             self.assertEqual(normalize_web_url(value), "", value)
 
+    def test_rejects_quotes_backslashes_and_control_characters(self):
+        for value in (
+            'https://example.com/"&calc&"',
+            "https://example.com/'quoted'",
+            r"https://example.com\path",
+            "https://example.com/\x00evil",
+            "https://example.com/\x7f",
+        ):
+            self.assertEqual(normalize_web_url(value), "", repr(value))
+
 
 class NormalizeScrollDirectionTests(unittest.TestCase):
     def test_accepts_supported_directions_case_insensitively(self):
@@ -179,6 +189,12 @@ class NormalizePlanTests(unittest.TestCase):
             {"action": "open_app", "name": "notepad"},
             {"action": "screenshot"},
         ])
+
+    def test_strips_surrounding_whitespace_from_action_names(self):
+        plan = normalize_plan(
+            {"say": "", "actions": [{"action": "  open_app  ", "name": "notepad"}]}
+        )
+        self.assertEqual(plan["actions"], [{"action": "open_app", "name": "notepad"}])
 
     def test_ignores_a_non_list_actions_field(self):
         self.assertEqual(
