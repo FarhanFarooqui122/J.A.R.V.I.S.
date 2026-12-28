@@ -399,7 +399,8 @@ alias match (cutoff 0.6). An unknown page makes Jarvis say it doesn't know that 
 `think()` asks Qwen for at most 200 new tokens (greedy decoding), then `extract_json_object()` scans the
 reply for the first complete JSON object, ignoring prose and malformed braces. If none is found, the raw
 reply (first 200 characters) becomes `say` with an empty `actions` list. A valid object is passed through
-`normalize_plan()` before dispatch, so the failure modes are short:
+`normalize_plan()` before dispatch, so the failure modes are short. Action names are trimmed first, so a
+whitespace-padded value such as `" open_app "` still reaches its handler; lookup itself remains case-sensitive.
 
 | Case | What happens |
 | --- | --- |
