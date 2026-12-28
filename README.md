@@ -428,7 +428,7 @@ Short time and date questions (three words or fewer, or containing a question wo
 | `requirements-dev.txt` | `ruff>=0.6` for local checks and CI |
 | `pyproject.toml` | Tooling-only Ruff config (Python 3.12, line length 100); the app runs from source |
 | `.pre-commit-config.yaml` | Optional local hooks for Ruff and the unit tests |
-| `tests/` | Unit tests for `action_utils.py`, `doctor.py` and `hud.py` (59 tests) |
+| `tests/` | Unit tests for `action_utils.py`, `doctor.py` and `hud.py` (63 tests) |
 | `docs/` | Deep-dive guides: configuration, CLI, models, HUD, architecture, voice pipeline, troubleshooting, adding actions and action reference |
 | `.github/` | CI workflow, Dependabot config, pull-request template and bug/feature issue templates |
 | `CONTRIBUTING.md` | Contribution workflow and conventions |
@@ -478,7 +478,7 @@ the venv or Ruff is missing; otherwise it runs the same three checks as CI:
 3. `python -m unittest discover -s tests -v`
 
 Ruff is configured in `pyproject.toml` for Python 3.12 with a 100-character line limit and a conservative
-bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **59 tests** in
+bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **63 tests** in
 three files:
 
 - `tests/test_action_utils.py` — JSON extraction, plan normalisation, URL/username/keys/direction
