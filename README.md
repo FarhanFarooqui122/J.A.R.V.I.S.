@@ -257,7 +257,7 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | --- | --- |
 | `extract_json_object(text)` | Returns the first complete JSON object found in a string (ignoring prose and malformed braces), or `None`. |
 | `normalize_plan(payload)` | Coerces a reply into `{"say": str, "actions": [dict]}`: non-dict payloads yield empty `say`/`actions`, non-string `say` becomes `""`, a non-list `actions` becomes `[]`, and only dict actions with a non-blank string `action` survive. Surrounding whitespace is stripped from each surviving action name, so `" open_app "` dispatches as `open_app`. |
-| `normalize_web_url(value)` | Requires a string; strips it, rejects blanks and embedded whitespace, adds `https://` when no scheme is present (so `host:port` works), allows only `http`/`https` with a netloc, and rejects non-web schemes such as `javascript:`, `mailto:` and `ftp:`. |
+| `normalize_web_url(value)` | Requires a string; strips it, rejects blanks, embedded whitespace, single/double quotes, backslashes and ASCII control characters (including DEL), adds `https://` when no scheme is present (so `host:port` works), allows only `http`/`https` with a netloc, and rejects non-web schemes such as `javascript:`, `mailto:` and `ftp:`. |
 | `normalize_volume_direction(value)` | Lowercases `up`/`down`/`mute`; missing (`None`) defaults to `up`; unknown values return `None`. |
 | `normalize_scroll_direction(value)` | Lowercases `up`/`down`/`left`/`right`/`top`/`bottom`; missing defaults to `down`; unknown values return `None`. |
 | `normalize_keys(value)` | Accepts `"ctrl+t"` or a list/tuple; lowercases and strips parts, drops non-string list entries, and returns a 1–4 key list or `[]`. |
