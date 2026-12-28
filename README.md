@@ -689,6 +689,7 @@ warnings.
 | Model download is slow | First run only; Hugging Face models are cached on disk (see [Models, downloads and cache](#model-stack-downloads-and-cache)) |
 | "Go to my Instagram profile / saved posts" does nothing | Those two need `INSTAGRAM_USER` set; otherwise it says "Set your Instagram username in the config first." |
 | An app name isn't recognised | Add an alias to the `APPS` dict at the top of `jarvis.py` (e.g. `"notepad": "notepad"`), then restart |
+| Opening a site says "That doesn't look like a web address." | The URL was blank, contained whitespace, quotes, a backslash or a control character, or used a non-`http(s)` scheme; retry with a plain web address |
 
 ## Documentation
 
