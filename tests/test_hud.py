@@ -179,5 +179,35 @@ class WindowTests(unittest.TestCase):
         proc.terminate.assert_not_called()
 
 
+class ServerTests(unittest.TestCase):
+    """Exercise server shutdown without binding a real port."""
+
+    def setUp(self):
+        self._original = hud._hud_srv
+        hud._hud_srv = None
+
+    def tearDown(self):
+        hud._hud_srv = self._original
+
+    @patch("hud._hide_hud")
+    def test_stop_shuts_down_and_closes_the_server_socket(self, hide_hud):
+        srv = Mock()
+        hud._hud_srv = srv
+        hud.stop()
+        hide_hud.assert_called_once_with()
+        srv.shutdown.assert_called_once_with()
+        srv.server_close.assert_called_once_with()
+        self.assertIsNone(hud._hud_srv)
+
+    @patch("hud._hide_hud")
+    def test_stop_still_closes_the_socket_when_shutdown_fails(self, hide_hud):
+        srv = Mock()
+        srv.shutdown.side_effect = RuntimeError("not serving")
+        hud._hud_srv = srv
+        hud.stop()
+        srv.server_close.assert_called_once_with()
+        self.assertIsNone(hud._hud_srv)
+
+
 if __name__ == "__main__":
     unittest.main()

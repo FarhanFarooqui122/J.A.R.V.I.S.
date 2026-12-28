@@ -147,11 +147,16 @@ def stop():
     global _hud_srv
     _hide_hud()
     if _hud_srv is not None:
+        srv = _hud_srv
+        _hud_srv = None
         try:
-            _hud_srv.shutdown()
+            srv.shutdown()
         except Exception:
             pass
-        _hud_srv = None
+        try:
+            srv.server_close()
+        except Exception:
+            pass
 
 
 def start(fullscreen=True):
