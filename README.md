@@ -483,10 +483,12 @@ Ruff is configured in `pyproject.toml` for Python 3.12 with a 100-character line
 bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **63 tests** in
 three files:
 
-- `tests/test_action_utils.py` — JSON extraction, plan normalisation, URL/username/keys/direction
-  validation, booleans and integer coercion.
+- `tests/test_action_utils.py` — JSON extraction, plan normalisation (including padded action names),
+  URL/username/keys/direction validation (including quote/backslash/control-character rejection), booleans
+  and integer coercion.
 - `tests/test_doctor.py` — module lookup, `espeak-ng` discovery and HUD port scanning.
-- `tests/test_hud.py` — event fan-out, stats collection with partial failures, and HUD window lifecycle.
+- `tests/test_hud.py` — event fan-out, stats collection with partial failures, HUD window lifecycle and
+  server shutdown/socket cleanup.
 
 Optional git hooks are defined in `.pre-commit-config.yaml`: after installing `pre-commit` separately and
 running `pre-commit install`, commits run `python -m ruff check .` and
