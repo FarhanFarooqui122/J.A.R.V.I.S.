@@ -264,6 +264,7 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | `as_bool(value)` | True for `True`, non-zero numbers, and strings `1`/`true`/`yes`/`on` (case-insensitive); false for everything else. |
 | `coerce_int(value)` | Returns an int for ints, whole-number floats and integer strings; rejects bools, fractions and non-numeric values (`None`). |
 | `normalize_instagram_user(value)` | For strings only, strips surrounding whitespace, leading `@` characters and internal spaces, then accepts 1–30 characters from `[A-Za-z0-9._]`; otherwise returns `""`. |
+| `is_safe_app_name(value)` | Returns `True` only for a string of letters, digits, spaces, `.`, `_`, `+` and `-` after stripping; used before launching a raw app name that missed `APPS` and fuzzy matching, so quotes, shell metacharacters, path separators and control characters are refused. |
 | `quick_answer(text, now=None)` | Returns a direct clock answer ("It's 9:05 PM."), date answer ("Today is Wednesday, 30 December 2026.") or combined answer for recognised clock/calendar questions; returns `None` for anything else, including event or place questions such as "what time is the meeting" or "what time is it in London". |
 
 ### Opening apps, sites and folders
@@ -272,8 +273,10 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 which includes `chrome` / `browser` / `google chrome`, `edge`, `firefox`, `notepad`, `calculator`, `paint`,
 `vs code` / `vscode` / `code` / `visual studio code`, `spotify`, `explorer` / `file explorer`, `terminal`,
 `command prompt` / `cmd`, `powershell`, `word`, `excel`, `powerpoint`, `settings` and `task manager`. An exact
-miss tries `difflib` fuzzy matching (cutoff 0.75); if that fails, the raw spoken name is launched. A non-zero
-launch result says "I can't find an app called <name>."
+miss tries `difflib` fuzzy matching (cutoff 0.75); if that also fails, the raw spoken name is launched only
+when `is_safe_app_name()` accepts it — letters, digits, spaces, `.`, `_`, `+` and `-`, with no quotes, shell
+metacharacters, path separators or control characters. An unsafe name gets "I can't find an app called
+<name>." without running anything, and a non-zero launch result says the same.
 
 `open_folder` accepts the six named folders (`downloads`, `documents`, `desktop`, `pictures`, `music`,
 `videos` under the user profile) or any typed path, and opens it with `explorer`; a blank path asks "Which

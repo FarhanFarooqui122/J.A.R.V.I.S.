@@ -18,7 +18,8 @@ The model is told about these in the `SYSTEM` prompt, so the payloads here mirro
 | `open_folder` | `{"path": "downloads\|documents\|desktop\|pictures\|music\|videos\|<full path>"}` | `open_folder` |
 
 `open_app` resolves the spoken name through `APPS`, so aliases such as `"vs code"` or `"notepad"`
-work. `open_folder` accepts the named folders or any absolute path.
+work. If fuzzy matching also misses, the raw name is launched only when it contains plain letters,
+digits, spaces, `.`, `_`, `+` or `-`. `open_folder` accepts the named folders or any absolute path.
 
 ## Keyboard, mouse and text
 
