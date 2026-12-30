@@ -265,6 +265,7 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | `coerce_int(value)` | Returns an int for ints, whole-number floats and integer strings; rejects bools, fractions and non-numeric values (`None`). |
 | `normalize_instagram_user(value)` | For strings only, strips surrounding whitespace, leading `@` characters and internal spaces, then accepts 1–30 characters from `[A-Za-z0-9._]`; otherwise returns `""`. |
 | `is_safe_app_name(value)` | Returns `True` only for a string of letters, digits, spaces, `.`, `_`, `+` and `-` after stripping; used before launching a raw app name that missed `APPS` and fuzzy matching, so quotes, shell metacharacters, path separators and control characters are refused. |
+| `is_protected_title(title, protected_titles)` | Lowercases the title, drops every non-alphanumeric character and returns `True` when any compacted protected term is a substring; used by `close_window` so `J.A.R.V.I.S`, `Power Shell` and `Visual Studio Code - main.py` match despite punctuation and spacing. |
 | `quick_answer(text, now=None)` | Returns a direct clock answer ("It's 9:05 PM."), date answer ("Today is Wednesday, 30 December 2026.") or combined answer for recognised clock/calendar questions; returns `None` for anything else, including event or place questions such as "what time is the meeting" or "what time is it in London". |
 
 ### Opening apps, sites and folders
@@ -494,8 +495,9 @@ bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite curr
 three files:
 
 - `tests/test_action_utils.py` — JSON extraction, plan normalisation (including padded action names),
-  URL/username/keys/direction validation (including quote/backslash/control-character rejection), booleans
-  and integer coercion.
+  URL/username/keys/direction validation (including unsafe-character, malformed-host and invalid-port
+  rejection), direct clock/date answers (including event/place deferral), protected-window matching, safe
+  app-name checks, booleans and integer coercion.
 - `tests/test_doctor.py` — module lookup, `espeak-ng` discovery and HUD port scanning.
 - `tests/test_hud.py` — event fan-out, stats collection with partial failures, HUD window lifecycle and
   server shutdown/socket cleanup.
