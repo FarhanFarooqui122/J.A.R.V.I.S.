@@ -1,6 +1,7 @@
 """Pure helpers for validating model output and action payloads."""
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from typing import Any
@@ -145,3 +146,67 @@ def normalize_plan(payload: Any) -> dict[str, Any]:
             actions.append({**action, "action": name.strip()})
 
     return {"say": say.strip(), "actions": actions}
+
+
+_ASK_PHRASE = r"(?:(?:can|could|would)\s+you\s+)?(?:tell|give|say)\s+(?:me\s+)?"
+_TIME_PHRASE = r"(?:the\s+)?(?:current\s+)?time"
+_DATE_PHRASE = r"(?:the\s+)?(?:current\s+|today's\s+)?date"
+_DAY_PHRASE = r"(?:the\s+)?(?:current\s+)?day(?:\s+of\s+the\s+week)?"
+
+_TIME_QUERY = re.compile(
+    rf"(?:what(?:'s|\s+is)?\s+{_TIME_PHRASE}(?:\s+is\s+it)?(?:\s+right\s+now|\s+now)?"
+    rf"|{_ASK_PHRASE}{_TIME_PHRASE}(?:\s+right\s+now|\s+now)?"
+    rf"|do\s+you\s+know\s+{_TIME_PHRASE}"
+    rf"|(?:current\s+)?time(?:\s+right\s+now|\s+now)?)"
+)
+_DATE_QUERY = re.compile(
+    rf"(?:what(?:'s|\s+is)?\s+{_DATE_PHRASE}(?:\s+is\s+it)?(?:\s+today)?(?:\s+right\s+now|\s+now)?"
+    rf"|what(?:'s|\s+is)?\s+{_DAY_PHRASE}(?:\s+is\s+(?:it|today))?(?:\s+today)?(?:\s+right\s+now|\s+now)?"
+    rf"|what\s+day\s+are\s+we(?:\s+on)?"
+    rf"|what(?:'s|\s+is)\s+today"
+    rf"|{_ASK_PHRASE}{_DATE_PHRASE}(?:\s+today)?"
+    rf"|{_ASK_PHRASE}{_DAY_PHRASE}(?:\s+today)?"
+    rf"|(?:today's|current)\s+date"
+    rf"|(?:the\s+)?(?:today's\s+|current\s+)?date(?:\s+today)?"
+    rf"|(?:the\s+)?day(?:\s+of\s+the\s+week)?(?:\s+today)?)"
+)
+_COMBINED_PHRASE = (
+    rf"(?:{_DATE_PHRASE}\s+and\s+{_TIME_PHRASE}|{_TIME_PHRASE}\s+and\s+{_DATE_PHRASE})"
+)
+_COMBINED_QUERY = re.compile(
+    rf"(?:what(?:'s|\s+is)?\s+|{_ASK_PHRASE})?{_COMBINED_PHRASE}"
+    rf"(?:\s+is\s+it)?(?:\s+today)?(?:\s+right\s+now|\s+now)?"
+)
+
+
+def _normalize_question(text: str) -> str:
+    normalized = " ".join(text.lower().replace("’", "'").replace(",", " ").split())
+    normalized = normalized.strip(" .?!")
+    while True:
+        stripped = re.sub(r"^(?:hey\s+jarvis|please)\b\s*", "", normalized)
+        if stripped == normalized:
+            break
+        normalized = stripped
+    return re.sub(r"\s+\bplease$", "", normalized).strip()
+
+
+def quick_answer(text: str, now: datetime.datetime | None = None) -> str | None:
+    """Answer direct clock/calendar questions locally; defer everything else to the LLM."""
+    if not isinstance(text, str):
+        return None
+    question = _normalize_question(text)
+    if not question:
+        return None
+    both = bool(_COMBINED_QUERY.fullmatch(question))
+    asks_time = both or bool(_TIME_QUERY.fullmatch(question))
+    asks_date = both or bool(_DATE_QUERY.fullmatch(question))
+    if not (asks_time or asks_date):
+        return None
+    now = now or datetime.datetime.now()
+    clock = now.strftime("%I:%M %p").lstrip("0")
+    day = f"{now.strftime('%A')}, {now.day} {now.strftime('%B %Y')}"
+    if asks_time and asks_date:
+        return f"It's {clock} on {day}."
+    if asks_time:
+        return f"It's {clock}."
+    return f"Today is {day}."

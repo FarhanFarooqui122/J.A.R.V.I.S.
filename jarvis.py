@@ -21,7 +21,6 @@ VRAM plan for RTX 3050 4GB:
 
 import argparse
 import ctypes
-import datetime
 import difflib
 import os
 import re
@@ -50,6 +49,7 @@ from action_utils import (
     normalize_scroll_direction,
     normalize_volume_direction,
     normalize_web_url,
+    quick_answer,
 )
 
 # ----------------------------- CONFIG ---------------------------------
@@ -1153,27 +1153,6 @@ def think(user_text: str) -> dict:
     if plan is None:
         return {"say": out.strip()[:200], "actions": []}
     return normalize_plan(plan)
-
-
-def quick_answer(text: str):
-    """Answer time/date/day questions directly (the small LLM can't know them)."""
-    t = text.lower()
-    now = datetime.datetime.now()
-    asks_time = re.search(r"\btime\b", t) and not re.search(r"\b(timer|sometime|sometimes)\b", t)
-    asks_date = re.search(r"\b(date|day|today|todays|today's)\b", t)
-    if not (asks_time or asks_date):
-        return None
-    if re.search(r"\b(open|search|play|google|youtube|type|set|remind)\b", t):
-        return None
-    if not (re.search(r"\b(what|what's|whats|tell|current|which|say)\b", t) or len(t.split()) <= 3):
-        return None
-    clock = now.strftime("%I:%M %p").lstrip("0")
-    day = f"{now.strftime('%A')}, {now.day} {now.strftime('%B %Y')}"
-    if asks_time and asks_date:
-        return f"It's {clock} on {day}."
-    if asks_time:
-        return f"It's {clock}."
-    return f"Today is {day}."
 
 
 def run_command(text: str) -> bool:

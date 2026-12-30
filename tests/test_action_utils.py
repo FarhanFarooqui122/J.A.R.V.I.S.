@@ -1,4 +1,5 @@
 """Unit tests for the pure action-payload helpers."""
+import datetime
 import unittest
 
 from action_utils import (
@@ -11,6 +12,7 @@ from action_utils import (
     normalize_scroll_direction,
     normalize_volume_direction,
     normalize_web_url,
+    quick_answer,
 )
 
 
@@ -216,6 +218,82 @@ class NormalizePlanTests(unittest.TestCase):
 
     def test_replaces_non_string_say_values(self):
         self.assertEqual(normalize_plan({"say": 42, "actions": []}), {"say": "", "actions": []})
+
+
+class QuickAnswerTests(unittest.TestCase):
+    NOW = datetime.datetime(2026, 12, 30, 21, 5)  # Wednesday
+
+    def test_answers_direct_time_questions(self):
+        for value in (
+            "what time is it",
+            "what time is it right now?",
+            "what's the time?",
+            "what is the current time",
+            "tell me the time",
+            "can you tell me the time now",
+            "do you know the time",
+            "current time",
+            "time please",
+            "Hey Jarvis, what time is it?",
+        ):
+            self.assertEqual(quick_answer(value, self.NOW), "It's 9:05 PM.", value)
+
+    def test_answers_direct_date_and_day_questions(self):
+        for value in (
+            "what's today's date",
+            "what is today’s date?",
+            "what's the date today",
+            "what date is it",
+            "what day is it?",
+            "what day of the week is it",
+            "what day is today",
+            "what's the day",
+            "what's today",
+            "today's date",
+            "the date today",
+            "tell me today's date",
+            "tell me the day of the week",
+            "date please",
+        ):
+            self.assertEqual(
+                quick_answer(value, self.NOW),
+                "Today is Wednesday, 30 December 2026.",
+                value,
+            )
+
+    def test_answers_combined_date_and_time_questions(self):
+        for value in (
+            "what's the date and time",
+            "what is the date and time today?",
+            "what's today's date and time",
+            "what time and date is it",
+            "date and time please",
+            "tell me the time and date",
+        ):
+            self.assertEqual(
+                quick_answer(value, self.NOW),
+                "It's 9:05 PM on Wednesday, 30 December 2026.",
+                value,
+            )
+
+    def test_defers_event_and_place_questions(self):
+        for value in (
+            "what time is the meeting",
+            "what time does the store open",
+            "what time is it in London",
+            "what day is the exam",
+            "what day is my birthday",
+            "what date is the party",
+            "what's the date of the wedding",
+            "what's the date and time of the meeting",
+            "do you have time tomorrow",
+            "what's today's weather",
+            "timer for 5 minutes",
+            "hello",
+            "",
+            None,
+        ):
+            self.assertIsNone(quick_answer(value, self.NOW), value)
 
 
 if __name__ == "__main__":
