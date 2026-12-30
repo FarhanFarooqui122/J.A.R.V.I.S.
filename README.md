@@ -647,7 +647,7 @@ The Stark-style window is plain HTML served by `hud.py` — no build step and no
 ## Safety and privacy
 
 - **Fixed action whitelist** — the LLM can only pick from `ACTIONS`; there is no arbitrary shell execution.
-- **Protected windows** — `close_window` refuses anything matching `PROTECTED_TITLES` (PowerShell, Command Prompt, Windows Terminal, VS Code, Jarvis).
+- **Protected windows** — `close_window` refuses anything matching `PROTECTED_TITLES` after ignoring case, punctuation and spacing (PowerShell, Command Prompt, Windows Terminal, VS Code, Jarvis/J.A.R.V.I.S).
 - **Elevated shell is explicit** — `open_command_prompt_admin` goes through the normal Windows UAC prompt, so it is always visible.
 - **Panic switch** — `pyautogui.FAILSAFE` is on: slam the mouse into a screen corner to abort automated input.
 - **Stays on the machine** — wake word, STT, the LLM and TTS all run locally; nothing is sent to a cloud API.
@@ -661,8 +661,9 @@ The Stark-style window is plain HTML served by `hud.py` — no build step and no
   `visual studio code`, `jarvis` → "I won't close that one, it's protected."
 - Anything else → `w.close()`, a *polite* close: the app still gets to ask about unsaved work.
 
-The check is a plain substring test on the lowercased title, so "Windows PowerShell" is protected while
-"Notepad" is not.
+`is_protected_title()` lowercases the title, drops every non-alphanumeric character and then performs the
+substring test, so `J.A.R.V.I.S`, `J A R V I S`, `Power Shell` and `Visual Studio Code - main.py` are
+protected while "Notepad" is not.
 
 ## Adding a new ability
 

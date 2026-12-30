@@ -66,15 +66,16 @@ Change the dictionaries to add a preset; the spoken name is the key.
 
 ## Protected windows
 
-`PROTECTED_TITLES` is a list of lowercase substrings. `close_window` refuses to close any window
-whose title contains one of them:
+`PROTECTED_TITLES` lists window-title terms. `close_window` refuses to close any window whose
+title matches one of them after lowercasing and dropping punctuation and spaces:
 
 ```python
 PROTECTED_TITLES = ["powershell", "command prompt", "windows terminal", "visual studio code", "jarvis"]
 ```
 
-Add your own entries for anything that should never be closed by voice. Because the test is a
-plain substring match, "Windows PowerShell" is protected while "Notepad" is not.
+Add your own entries for anything that should never be closed by voice. Because `is_protected_title()`
+compacts titles to letters and digits before the substring test, `J.A.R.V.I.S`, `Power Shell` and
+`Visual Studio Code - main.py` are protected while `Notepad` is not.
 
 ## Where to change what
 
