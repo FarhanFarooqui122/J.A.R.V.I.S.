@@ -67,6 +67,7 @@ class NormalizeWebUrlTests(unittest.TestCase):
     def test_keeps_http_and_https_urls(self):
         self.assertEqual(normalize_web_url("http://example.com"), "http://example.com")
         self.assertEqual(normalize_web_url("https://example.com/a?b=1"), "https://example.com/a?b=1")
+        self.assertEqual(normalize_web_url("https://[::1]:8080/path"), "https://[::1]:8080/path")
 
     def test_rejects_non_web_schemes(self):
         for value in ("javascript:alert(1)", "mailto:user@example.com", "ftp://example.com"):
@@ -85,6 +86,17 @@ class NormalizeWebUrlTests(unittest.TestCase):
             "https://example.com/\x7f",
         ):
             self.assertEqual(normalize_web_url(value), "", repr(value))
+
+    def test_rejects_missing_hostnames_and_malformed_ports(self):
+        for value in (
+            "http://[::1",
+            "https://:80",
+            "https://user@:80",
+            "https://@/",
+            "https://example.com:bad",
+            "https://example.com:99999",
+        ):
+            self.assertEqual(normalize_web_url(value), "", value)
 
 
 class NormalizeScrollDirectionTests(unittest.TestCase):

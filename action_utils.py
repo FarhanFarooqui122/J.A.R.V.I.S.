@@ -62,8 +62,13 @@ def normalize_web_url(value: Any) -> str:
         if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:\D", url):
             return ""
         url = "https://" + url
-    parts = urlsplit(url)
-    if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+        _ = parts.port
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in {"http", "https"} or not parts.netloc or not hostname:
         return ""
     return url
 
