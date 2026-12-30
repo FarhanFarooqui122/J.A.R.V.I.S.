@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 INSTAGRAM_USERNAME = re.compile(r"^[A-Za-z0-9._]{1,30}$")
+APP_NAME_PATTERN = re.compile(r"^[A-Za-z0-9 ._+-]+$")
 
 
 def extract_json_object(text: Any) -> dict[str, Any] | None:
@@ -147,6 +148,11 @@ def normalize_plan(payload: Any) -> dict[str, Any]:
             actions.append({**action, "action": name.strip()})
 
     return {"say": say.strip(), "actions": actions}
+
+
+def is_safe_app_name(value: Any) -> bool:
+    """Return True when a raw app name is plain words without shell characters or paths."""
+    return isinstance(value, str) and bool(APP_NAME_PATTERN.fullmatch(value.strip()))
 
 
 def _compact_title(value: str) -> str:

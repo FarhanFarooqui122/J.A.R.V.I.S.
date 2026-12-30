@@ -7,6 +7,7 @@ from action_utils import (
     coerce_int,
     extract_json_object,
     is_protected_title,
+    is_safe_app_name,
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
@@ -219,6 +220,28 @@ class NormalizePlanTests(unittest.TestCase):
 
     def test_replaces_non_string_say_values(self):
         self.assertEqual(normalize_plan({"say": 42, "actions": []}), {"say": "", "actions": []})
+
+
+class SafeAppNameTests(unittest.TestCase):
+    def test_accepts_plain_app_names(self):
+        for value in ("notepad", "VLC media player", "Notepad++", "7-Zip", "OBS Studio", "  zoom  "):
+            self.assertTrue(is_safe_app_name(value), value)
+
+    def test_rejects_shell_characters_paths_and_non_strings(self):
+        for value in (
+            "",
+            "   ",
+            None,
+            42,
+            'notepad" & calc & "',
+            "notepad & calc",
+            "notepad | calc",
+            "%COMSPEC%",
+            "C:\\Windows\\notepad.exe",
+            "notepad\ncalc",
+            "foo;calc",
+        ):
+            self.assertFalse(is_safe_app_name(value), repr(value))
 
 
 class ProtectedTitleTests(unittest.TestCase):

@@ -44,6 +44,7 @@ from action_utils import (
     coerce_int,
     extract_json_object,
     is_protected_title,
+    is_safe_app_name,
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
@@ -207,7 +208,10 @@ def open_app(a):
     target = APPS.get(name)
     if target is None:
         close = difflib.get_close_matches(name, list(APPS), n=1, cutoff=0.75)
-        target = APPS[close[0]] if close else name
+        target = APPS[close[0]] if close else (name if is_safe_app_name(name) else None)
+    if target is None:
+        speak(f"I can't find an app called {name}.")
+        return
     r = subprocess.run(f'start "" "{target}"', shell=True, capture_output=True)
     if r.returncode != 0:
         speak(f"I can't find an app called {name}.")
