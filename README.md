@@ -264,6 +264,7 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | `as_bool(value)` | True for `True`, non-zero numbers, and strings `1`/`true`/`yes`/`on` (case-insensitive); false for everything else. |
 | `coerce_int(value)` | Returns an int for ints, whole-number floats and integer strings; rejects bools, fractions and non-numeric values (`None`). |
 | `normalize_instagram_user(value)` | For strings only, strips surrounding whitespace, leading `@` characters and internal spaces, then accepts 1–30 characters from `[A-Za-z0-9._]`; otherwise returns `""`. |
+| `quick_answer(text, now=None)` | Returns a direct clock answer ("It's 9:05 PM."), date answer ("Today is Wednesday, 30 December 2026.") or combined answer for recognised clock/calendar questions; returns `None` for anything else, including event or place questions such as "what time is the meeting" or "what time is it in London". |
 
 ### Opening apps, sites and folders
 
@@ -411,18 +412,21 @@ whitespace-padded value such as `" open_app "` still reaches its handler; lookup
 | Unknown action name | Logged as `Unknown action:` and skipped — the remaining actions in the list still run |
 | An action raises | Logged as `Action failed:`, he says "That one failed.", and carries on with the next action |
 
-Short time and date questions (three words or fewer, or containing a question word such as
-`what`/`which`/`current`/`tell`) are answered locally by `quick_answer()` from the system clock
-("It's 7:42 PM.", "Today is Friday, 20 November 2026."). The time match ignores `timer`, `sometime` and
-`sometimes`. If the sentence contains a command verb such as `open`, `search`, `play`, `google`,
-`youtube`, `type`, `set` or `remind`, it goes to the LLM as normal.
+Direct clock and calendar questions are answered locally by `quick_answer()` from the system clock:
+time questions such as "what time is it", "what's the time?", "tell me the time", "current time" or
+"time please" return "It's 7:42 PM."; date/day questions such as "what's today's date", "what date is
+it", "what day is it" or "today's date" return "Today is Friday, 20 November 2026."; combined forms
+such as "what's the date and time" return "It's 7:42 PM on Friday, 20 November 2026." Leading
+"Hey Jarvis"/"please" and a trailing "please" are ignored, and curly apostrophes are accepted.
+Anything else — including questions about an event or another place ("what time is the meeting",
+"what time is it in London") and ordinary commands — goes to the LLM as normal.
 
 ## Project layout
 
 | Path | Purpose |
 | --- | --- |
 | `jarvis.py` | Entry point: wake word, STT, LLM prompt, action dispatch, TTS, settings |
-| `action_utils.py` | Pure validators for model JSON, URLs, key combinations, booleans and integers |
+| `action_utils.py` | Pure validators and helpers for model JSON, URLs, app names, window titles, time/date answers, key combinations, booleans and integers |
 | `hud.py` | Serves the HUD on `127.0.0.1` and streams live events to it |
 | `hud.html` | HUD front-end (no build step, opened by `hud.py`) |
 | `setup.ps1` | Creates `.venv`, installs the CUDA PyTorch wheel and runtime requirements |
