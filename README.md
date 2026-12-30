@@ -257,7 +257,7 @@ Handlers pass model fields through the pure helpers in `action_utils.py`:
 | --- | --- |
 | `extract_json_object(text)` | Returns the first complete JSON object found in a string (ignoring prose and malformed braces), or `None`. |
 | `normalize_plan(payload)` | Coerces a reply into `{"say": str, "actions": [dict]}`: non-dict payloads yield empty `say`/`actions`, non-string `say` becomes `""`, a non-list `actions` becomes `[]`, and only dict actions with a non-blank string `action` survive. Surrounding whitespace is stripped from each surviving action name, so `" open_app "` dispatches as `open_app`. |
-| `normalize_web_url(value)` | Requires a string; strips it, rejects blanks, embedded whitespace, single/double quotes, backslashes and ASCII control characters (including DEL), adds `https://` when no scheme is present (so `host:port` works), allows only `http`/`https` with a netloc, and rejects non-web schemes such as `javascript:`, `mailto:` and `ftp:`. |
+| `normalize_web_url(value)` | Requires a string; strips it, rejects blanks, embedded whitespace, single/double quotes, backslashes and ASCII control characters (including DEL), adds `https://` when no scheme is present (so `host:port` works), allows only `http`/`https` with a hostname and a valid port, and rejects non-web schemes such as `javascript:`, `mailto:` and `ftp:`. Malformed IPv6 brackets, hostless netlocs (such as `https://:80`) and invalid ports return `""` instead of raising. |
 | `normalize_volume_direction(value)` | Lowercases `up`/`down`/`mute`; missing (`None`) defaults to `up`; unknown values return `None`. |
 | `normalize_scroll_direction(value)` | Lowercases `up`/`down`/`left`/`right`/`top`/`bottom`; missing defaults to `down`; unknown values return `None`. |
 | `normalize_keys(value)` | Accepts `"ctrl+t"` or a list/tuple; lowercases and strips parts, drops non-string list entries, and returns a 1–4 key list or `[]`. |
@@ -282,7 +282,9 @@ folder should I open?"
 `start "" <browser> "<url>"`; if that command fails, it falls back to `webbrowser.open()`. The quote,
 backslash, control-character and whitespace checks in `normalize_web_url()` keep a crafted value from
 escaping that quoted shell argument; an invalid or unsafe URL gets "That doesn't look like a web address."
-Google and YouTube searches build their usual search URLs and open them the same way.
+Malformed hosts and ports (unterminated IPv6 brackets, hostless netlocs or bad port numbers) are rejected
+with that spoken reply instead of raising a parsing error. Google and YouTube searches build their usual
+search URLs and open them the same way.
 
 ### Typing, key combos, clipboard and editing
 
@@ -689,7 +691,7 @@ warnings.
 | Model download is slow | First run only; Hugging Face models are cached on disk (see [Models, downloads and cache](#model-stack-downloads-and-cache)) |
 | "Go to my Instagram profile / saved posts" does nothing | Those two need `INSTAGRAM_USER` set; otherwise it says "Set your Instagram username in the config first." |
 | An app name isn't recognised | Add an alias to the `APPS` dict at the top of `jarvis.py` (e.g. `"notepad": "notepad"`), then restart |
-| Opening a site says "That doesn't look like a web address." | The URL was blank, contained whitespace, quotes, a backslash or a control character, or used a non-`http(s)` scheme; retry with a plain web address |
+| Opening a site says "That doesn't look like a web address." | The URL was blank, contained whitespace, quotes, a backslash or a control character, used a non-`http(s)` scheme, or had a malformed host or port; retry with a plain web address |
 
 ## Documentation
 
