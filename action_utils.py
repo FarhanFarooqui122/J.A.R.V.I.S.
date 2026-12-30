@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime
 import json
 import re
+from collections.abc import Iterable
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -146,6 +147,26 @@ def normalize_plan(payload: Any) -> dict[str, Any]:
             actions.append({**action, "action": name.strip()})
 
     return {"say": say.strip(), "actions": actions}
+
+
+def _compact_title(value: str) -> str:
+    return "".join(char for char in value.lower() if char.isalnum())
+
+
+def is_protected_title(title: Any, protected_titles: Iterable[str]) -> bool:
+    """Match protected window titles ignoring case, punctuation and spacing."""
+    if not isinstance(title, str):
+        return False
+    compact_title = _compact_title(title)
+    if not compact_title:
+        return False
+    for term in protected_titles:
+        if not isinstance(term, str):
+            continue
+        compact_term = _compact_title(term)
+        if compact_term and compact_term in compact_title:
+            return True
+    return False
 
 
 _ASK_PHRASE = r"(?:(?:can|could|would)\s+you\s+)?(?:tell|give|say)\s+(?:me\s+)?"

@@ -6,6 +6,7 @@ from action_utils import (
     as_bool,
     coerce_int,
     extract_json_object,
+    is_protected_title,
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
@@ -218,6 +219,27 @@ class NormalizePlanTests(unittest.TestCase):
 
     def test_replaces_non_string_say_values(self):
         self.assertEqual(normalize_plan({"say": 42, "actions": []}), {"say": "", "actions": []})
+
+
+class ProtectedTitleTests(unittest.TestCase):
+    PROTECTED = ["powershell", "command prompt", "windows terminal", "visual studio code", "jarvis"]
+
+    def test_matches_titles_ignoring_case_punctuation_and_spacing(self):
+        for title in (
+            "Windows PowerShell",
+            "Power Shell",
+            "Administrator: Command Prompt",
+            "Windows Terminal",
+            "Visual Studio Code - main.py",
+            "J.A.R.V.I.S",
+            "Jarvis",
+            "J A R V I S",
+        ):
+            self.assertTrue(is_protected_title(title, self.PROTECTED), title)
+
+    def test_does_not_match_unprotected_or_invalid_values(self):
+        for title in ("Notepad", "chrome.exe", "Java", "", "   ", None, 42):
+            self.assertFalse(is_protected_title(title, self.PROTECTED), title)
 
 
 class QuickAnswerTests(unittest.TestCase):

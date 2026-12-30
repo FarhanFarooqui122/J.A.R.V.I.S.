@@ -43,6 +43,7 @@ from action_utils import (
     as_bool,
     coerce_int,
     extract_json_object,
+    is_protected_title,
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
@@ -374,7 +375,7 @@ def close_window(a):
     if w is None or not w.title.strip():
         speak("I don't see a window to close.")
         return
-    if any(p in w.title.lower() for p in PROTECTED_TITLES):
+    if is_protected_title(w.title, PROTECTED_TITLES):
         speak("I won't close that one, it's protected.")
         return
     w.close()   # polite close: apps will still ask about unsaved work
