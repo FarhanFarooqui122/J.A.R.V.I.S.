@@ -261,6 +261,10 @@ def open_folder(a):
 
 
 def type_text(a):
+    text = normalize_text_input(a.get("text"))
+    if not text.strip():
+        speak("What should I type?")
+        return
     time.sleep(0.5)
     title = _active_title()
     print("Typing into window:", repr(title))   # debug: shows which window gets the keystrokes
@@ -270,7 +274,7 @@ def type_text(a):
     if as_bool(a.get("search_box")) and "new tab" not in title:
         pyautogui.press("/")        # the "/" key focuses the site's search box on YouTube, GitHub, X and others
         time.sleep(0.3)             # (skipped on a New Tab page, where the address bar is already ready to type)
-    pyautogui.write(a["text"], interval=0.02)
+    pyautogui.write(text, interval=0.02)
     if as_bool(a.get("enter")):
         pyautogui.press("enter")
 
