@@ -179,6 +179,14 @@ def _compact_title(value: str) -> str:
     return "".join(char for char in value.lower() if char.isalnum())
 
 
+TYPING_PROTECTED_TITLES = ("powershell", "command prompt", "jarvis")
+
+
+def should_refuse_typing(title: Any) -> bool:
+    """Return True when the active window title should never receive synthetic typing."""
+    return is_protected_title(title, TYPING_PROTECTED_TITLES)
+
+
 def is_protected_title(title: Any, protected_titles: Iterable[str]) -> bool:
     """Match protected window titles ignoring case, punctuation and spacing."""
     if not isinstance(title, str):

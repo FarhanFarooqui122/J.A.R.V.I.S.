@@ -54,6 +54,7 @@ from action_utils import (
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
+    should_refuse_typing,
 )
 
 # ----------------------------- CONFIG ---------------------------------
@@ -268,7 +269,7 @@ def type_text(a):
     time.sleep(0.5)
     title = _active_title()
     print("Typing into window:", repr(title))   # debug: shows which window gets the keystrokes
-    if "powershell" in title or "command prompt" in title or title.startswith("j.a.r.v.i.s"):
+    if should_refuse_typing(title):
         speak("Click the window you want me to type in first.")
         return
     if as_bool(a.get("search_box")) and "new tab" not in title:

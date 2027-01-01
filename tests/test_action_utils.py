@@ -17,6 +17,7 @@ from action_utils import (
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
+    should_refuse_typing,
 )
 
 
@@ -288,6 +289,23 @@ class ProtectedTitleTests(unittest.TestCase):
     def test_does_not_match_unprotected_or_invalid_values(self):
         for title in ("Notepad", "chrome.exe", "Java", "", "   ", None, 42):
             self.assertFalse(is_protected_title(title, self.PROTECTED), title)
+
+
+class TypingProtectionTests(unittest.TestCase):
+    def test_refuses_powershell_command_prompt_and_jarvis_titles(self):
+        for title in (
+            "Windows PowerShell",
+            "Power Shell",
+            "Administrator: Command Prompt",
+            "Jarvis",
+            "J.A.R.V.I.S",
+            "J A R V I S",
+        ):
+            self.assertTrue(should_refuse_typing(title), title)
+
+    def test_allows_editors_and_other_windows(self):
+        for title in ("Visual Studio Code - main.py", "Notepad", "", None):
+            self.assertFalse(should_refuse_typing(title), title)
 
 
 class QuickAnswerTests(unittest.TestCase):
