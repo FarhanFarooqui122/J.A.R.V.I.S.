@@ -208,6 +208,8 @@ _COMBINED_QUERY = re.compile(
 
 def _normalize_question(text: str) -> str:
     normalized = " ".join(text.lower().replace("’", "'").replace(",", " ").split())
+    normalized = re.sub(r"\bwhats\b", "what's", normalized)
+    normalized = re.sub(r"\btodays\b", "today's", normalized)
     normalized = normalized.strip(" .?!")
     while True:
         stripped = re.sub(r"^(?:hey\s+jarvis|please)\b\s*", "", normalized)

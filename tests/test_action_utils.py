@@ -273,6 +273,7 @@ class QuickAnswerTests(unittest.TestCase):
             "what time is it",
             "what time is it right now?",
             "what's the time?",
+            "whats the time",
             "what is the current time",
             "tell me the time",
             "can you tell me the time now",
@@ -287,6 +288,7 @@ class QuickAnswerTests(unittest.TestCase):
         for value in (
             "what's today's date",
             "what is today’s date?",
+            "whats todays date",
             "what's the date today",
             "what date is it",
             "what day is it?",
@@ -310,6 +312,7 @@ class QuickAnswerTests(unittest.TestCase):
         for value in (
             "what's the date and time",
             "what is the date and time today?",
+            "whats todays date and time",
             "what's today's date and time",
             "what time and date is it",
             "date and time please",
