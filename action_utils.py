@@ -69,10 +69,15 @@ def normalize_web_url(value: Any) -> str:
     try:
         parts = urlsplit(url)
         hostname = parts.hostname
-        _ = parts.port
+        port = parts.port
     except ValueError:
         return ""
-    if parts.scheme.lower() not in {"http", "https"} or not parts.netloc or not hostname:
+    if (
+        parts.scheme.lower() not in {"http", "https"}
+        or not parts.netloc
+        or not hostname
+        or port == 0
+    ):
         return ""
     return url
 

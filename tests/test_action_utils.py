@@ -97,6 +97,8 @@ class NormalizeWebUrlTests(unittest.TestCase):
             "https://:80",
             "https://user@:80",
             "https://@/",
+            "https://example.com:0",
+            "https://[::1]:0/path",
             "https://example.com:bad",
             "https://example.com:99999",
         ):
