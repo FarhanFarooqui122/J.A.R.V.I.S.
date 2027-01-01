@@ -143,7 +143,7 @@ class AsBoolTests(unittest.TestCase):
             self.assertTrue(as_bool(value), value)
 
     def test_rejects_other_values(self):
-        for value in ("false", "0", "no", "off", "", None, [], {}):
+        for value in ("false", "0", "no", "off", "", None, [], {}, float("nan")):
             self.assertFalse(as_bool(value), value)
 
 
