@@ -102,6 +102,21 @@ def normalize_scroll_direction(value: Any) -> str | None:
     return direction if direction in SCROLL_DIRECTIONS else None
 
 
+def normalize_scroll_amount(
+    value: Any,
+    presets: dict[str, int],
+    delays: dict[str, float],
+) -> tuple[int, float]:
+    """Return wheel notches and repeat delay for a preset or numeric scroll amount."""
+    key = "medium" if value is None else str(value).strip().lower()
+    if key in presets:
+        return presets[key], delays.get(key, 0.12)
+    clicks = coerce_int(key)
+    if clicks is None:
+        clicks = presets.get("medium", 8)
+    return max(1, min(clicks, 50)), 0.12
+
+
 def as_bool(value: Any) -> bool:
     """Interpret JSON booleans plus common string/number truthy values."""
     if isinstance(value, bool):

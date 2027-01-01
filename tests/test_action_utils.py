@@ -11,6 +11,7 @@ from action_utils import (
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
+    normalize_scroll_amount,
     normalize_scroll_direction,
     normalize_search_query,
     normalize_text_input,
@@ -141,6 +142,43 @@ class NormalizeScrollDirectionTests(unittest.TestCase):
     def test_rejects_unknown_directions(self):
         self.assertIsNone(normalize_scroll_direction("sideways"))
         self.assertIsNone(normalize_scroll_direction(""))
+
+
+class NormalizeScrollAmountTests(unittest.TestCase):
+    PRESETS = {"small": 3, "medium": 8, "large": 16}
+    DELAYS = {"small": 0.25, "medium": 0.12, "large": 0.05}
+
+    def test_trims_and_matches_presets(self):
+        self.assertEqual(
+            normalize_scroll_amount(" large ", self.PRESETS, self.DELAYS),
+            (16, 0.05),
+        )
+        self.assertEqual(
+            normalize_scroll_amount(None, self.PRESETS, self.DELAYS),
+            (8, 0.12),
+        )
+
+    def test_accepts_numeric_amounts_and_clamps_them(self):
+        self.assertEqual(
+            normalize_scroll_amount(" 10 ", self.PRESETS, self.DELAYS),
+            (10, 0.12),
+        )
+        self.assertEqual(
+            normalize_scroll_amount("0", self.PRESETS, self.DELAYS),
+            (1, 0.12),
+        )
+        self.assertEqual(
+            normalize_scroll_amount("100", self.PRESETS, self.DELAYS),
+            (50, 0.12),
+        )
+
+    def test_falls_back_on_invalid_values(self):
+        for value in ("", "huge", "1_0", True, []):
+            self.assertEqual(
+                normalize_scroll_amount(value, self.PRESETS, self.DELAYS),
+                (8, 0.12),
+                repr(value),
+            )
 
 
 class NormalizeVolumeDirectionTests(unittest.TestCase):

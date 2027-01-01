@@ -48,6 +48,7 @@ from action_utils import (
     normalize_instagram_user,
     normalize_keys,
     normalize_plan,
+    normalize_scroll_amount,
     normalize_scroll_direction,
     normalize_search_query,
     normalize_text_input,
@@ -443,13 +444,7 @@ def scroll(a):
     if d is None:
         speak("I can only scroll up, down, left, right, top, or bottom.")
         return
-    amount = str(a.get("amount", "medium")).lower()
-    clicks = SCROLL_CLICKS.get(amount)
-    if clicks is None:
-        try:
-            clicks = max(1, min(int(amount), 50))
-        except ValueError:
-            clicks = 8
+    clicks, delay = normalize_scroll_amount(a.get("amount"), SCROLL_CLICKS, SCROLL_DELAY)
     _aim_at_active_window()
     if d == "top":
         pyautogui.hotkey("ctrl", "home")
@@ -457,7 +452,7 @@ def scroll(a):
         pyautogui.hotkey("ctrl", "end")
     elif as_bool(a.get("continuous")):
         _scrolling.set()
-        threading.Thread(target=_auto_scroll, args=(d, SCROLL_DELAY.get(amount, 0.12)), daemon=True).start()
+        threading.Thread(target=_auto_scroll, args=(d, delay), daemon=True).start()
     elif d in ("up", "down"):
         pyautogui.scroll((clicks if d == "up" else -clicks) * WHEEL)
     elif d in ("left", "right"):
