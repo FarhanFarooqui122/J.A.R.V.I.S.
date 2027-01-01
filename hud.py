@@ -161,6 +161,9 @@ def stop():
 
 def start(fullscreen=True):
     global _hud_port, _hud_proc, _hud_visible, _hud_srv
+    if _hud_srv is not None and _hud_port is not None:
+        _show_hud(fullscreen)
+        return _hud_srv, _hud_port
     for port in range(8765, 8776):
         try:
             srv = ThreadingHTTPServer(("127.0.0.1", port), _Handler)

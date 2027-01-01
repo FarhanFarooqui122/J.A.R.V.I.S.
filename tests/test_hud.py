@@ -183,11 +183,22 @@ class ServerTests(unittest.TestCase):
     """Exercise server shutdown without binding a real port."""
 
     def setUp(self):
-        self._original = hud._hud_srv
+        self._original = (hud._hud_srv, hud._hud_port)
         hud._hud_srv = None
+        hud._hud_port = None
 
     def tearDown(self):
-        hud._hud_srv = self._original
+        hud._hud_srv, hud._hud_port = self._original
+
+    @patch("hud._show_hud")
+    @patch("hud.ThreadingHTTPServer")
+    def test_start_reuses_an_active_server(self, server_cls, show_hud):
+        srv = Mock()
+        hud._hud_srv = srv
+        hud._hud_port = 8766
+        self.assertEqual(hud.start(fullscreen=False), (srv, 8766))
+        server_cls.assert_not_called()
+        show_hud.assert_called_once_with(False)
 
     @patch("hud._hide_hud")
     def test_stop_shuts_down_and_closes_the_server_socket(self, hide_hud):
