@@ -151,6 +151,7 @@ class CoerceIntTests(unittest.TestCase):
     def test_accepts_integers_and_integer_strings(self):
         self.assertEqual(coerce_int(3), 3)
         self.assertEqual(coerce_int(" 3 "), 3)
+        self.assertEqual(coerce_int("+3"), 3)
         self.assertEqual(coerce_int(3.0), 3)
 
     def test_rejects_booleans_and_fractions(self):
@@ -159,9 +160,8 @@ class CoerceIntTests(unittest.TestCase):
         self.assertIsNone(coerce_int(3.5))
 
     def test_rejects_non_numeric_values(self):
-        self.assertIsNone(coerce_int("three"))
-        self.assertIsNone(coerce_int(None))
-        self.assertIsNone(coerce_int([]))
+        for value in ("three", "3.0", "1_0", "٣", None, []):
+            self.assertIsNone(coerce_int(value), repr(value))
 
 
 class NormalizeKeysTests(unittest.TestCase):

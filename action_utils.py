@@ -107,10 +107,10 @@ def coerce_int(value: Any) -> int | None:
     if isinstance(value, float):
         return int(value) if value.is_integer() else None
     if isinstance(value, str):
-        try:
-            return int(value.strip())
-        except ValueError:
+        text = value.strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", text):
             return None
+        return int(text)
     return None
 
 
