@@ -12,6 +12,7 @@ from action_utils import (
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
+    normalize_search_query,
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
@@ -61,6 +62,16 @@ class NormalizeInstagramUserTests(unittest.TestCase):
     def test_rejects_non_string_values(self):
         self.assertEqual(normalize_instagram_user(None), "")
         self.assertEqual(normalize_instagram_user(42), "")
+
+
+class NormalizeSearchQueryTests(unittest.TestCase):
+    def test_strips_string_queries(self):
+        self.assertEqual(normalize_search_query("  lofi beats  "), "lofi beats")
+        self.assertEqual(normalize_search_query(" "), "")
+
+    def test_rejects_missing_or_non_string_queries(self):
+        for value in (None, 42, [], {}):
+            self.assertEqual(normalize_search_query(value), "", repr(value))
 
 
 class NormalizeWebUrlTests(unittest.TestCase):

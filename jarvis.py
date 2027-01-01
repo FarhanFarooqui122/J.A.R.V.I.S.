@@ -49,6 +49,7 @@ from action_utils import (
     normalize_keys,
     normalize_plan,
     normalize_scroll_direction,
+    normalize_search_query,
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
@@ -233,11 +234,19 @@ def open_website(a):
 
 
 def google_search(a):
-    open_url("https://www.google.com/search?q=" + urllib.parse.quote(a["query"]))
+    query = normalize_search_query(a.get("query"))
+    if not query:
+        speak("What should I search for?")
+        return
+    open_url("https://www.google.com/search?q=" + urllib.parse.quote(query))
 
 
 def youtube_search(a):
-    open_url("https://www.youtube.com/results?search_query=" + urllib.parse.quote(a["query"]))
+    query = normalize_search_query(a.get("query"))
+    if not query:
+        speak("What should I search for?")
+        return
+    open_url("https://www.youtube.com/results?search_query=" + urllib.parse.quote(query))
 
 
 def open_folder(a):

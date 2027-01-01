@@ -51,6 +51,11 @@ def normalize_instagram_user(value: Any) -> str:
     return username if INSTAGRAM_USERNAME.fullmatch(username) else ""
 
 
+def normalize_search_query(value: Any) -> str:
+    """Return a stripped search query, or an empty string when it is unusable."""
+    return value.strip() if isinstance(value, str) else ""
+
+
 def normalize_web_url(value: Any) -> str:
     """Return a usable http(s) URL, or an empty string when the value is not a web address."""
     if not isinstance(value, str):
