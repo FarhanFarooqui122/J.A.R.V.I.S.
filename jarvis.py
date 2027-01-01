@@ -50,6 +50,7 @@ from action_utils import (
     normalize_plan,
     normalize_scroll_direction,
     normalize_search_query,
+    normalize_text_input,
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
@@ -893,7 +894,7 @@ def browser_action(a):
 def browser_type(a):
     """Type text into Chrome address bar (Google search) or YouTube search bar."""
     target = str(a.get("target", "chrome")).lower().strip()
-    text = str(a.get("text", "")).strip()
+    text = normalize_text_input(a.get("text"), strip=True)
     if not text:
         speak("What should I type?")
         return

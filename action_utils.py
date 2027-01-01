@@ -56,6 +56,13 @@ def normalize_search_query(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def normalize_text_input(value: Any, *, strip: bool = False) -> str:
+    """Return a string text payload, treating missing and non-string values as empty."""
+    if not isinstance(value, str):
+        return ""
+    return value.strip() if strip else value
+
+
 def normalize_web_url(value: Any) -> str:
     """Return a usable http(s) URL, or an empty string when the value is not a web address."""
     if not isinstance(value, str):

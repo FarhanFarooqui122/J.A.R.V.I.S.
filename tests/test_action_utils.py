@@ -13,6 +13,7 @@ from action_utils import (
     normalize_plan,
     normalize_scroll_direction,
     normalize_search_query,
+    normalize_text_input,
     normalize_volume_direction,
     normalize_web_url,
     quick_answer,
@@ -72,6 +73,16 @@ class NormalizeSearchQueryTests(unittest.TestCase):
     def test_rejects_missing_or_non_string_queries(self):
         for value in (None, 42, [], {}):
             self.assertEqual(normalize_search_query(value), "", repr(value))
+
+
+class NormalizeTextInputTests(unittest.TestCase):
+    def test_preserves_text_by_default_and_strips_on_request(self):
+        self.assertEqual(normalize_text_input("  hello  "), "  hello  ")
+        self.assertEqual(normalize_text_input("  hello  ", strip=True), "hello")
+
+    def test_rejects_missing_or_non_string_values(self):
+        for value in (None, True, 42, [], {}):
+            self.assertEqual(normalize_text_input(value), "", repr(value))
 
 
 class NormalizeWebUrlTests(unittest.TestCase):
