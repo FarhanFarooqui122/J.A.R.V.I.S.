@@ -17,6 +17,7 @@ from action_utils import (
     normalize_text_input,
     normalize_volume_direction,
     normalize_volume_steps,
+    normalize_wait_seconds,
     normalize_web_url,
     quick_answer,
     should_refuse_typing,
@@ -207,6 +208,18 @@ class NormalizeVolumeStepsTests(unittest.TestCase):
     def test_rejects_invalid_types_without_overflow(self):
         for value in (True, False, float("inf"), float("-inf"), float("nan"), "many", []):
             self.assertEqual(normalize_volume_steps(value), 5, repr(value))
+
+
+class NormalizeWaitSecondsTests(unittest.TestCase):
+    def test_returns_clamped_finite_values(self):
+        self.assertEqual(normalize_wait_seconds(None), 1.0)
+        self.assertEqual(normalize_wait_seconds(" 2 "), 2.0)
+        self.assertEqual(normalize_wait_seconds(-3), 0.0)
+        self.assertEqual(normalize_wait_seconds(100), 10.0)
+
+    def test_rejects_invalid_and_non_finite_values(self):
+        for value in (True, False, float("nan"), float("inf"), "soon", []):
+            self.assertEqual(normalize_wait_seconds(value), 1.0, repr(value))
 
 
 class AsBoolTests(unittest.TestCase):

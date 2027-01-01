@@ -51,6 +51,19 @@ def normalize_volume_steps(value: Any, default: int = 5) -> int:
     return max(1, min(steps, 50))
 
 
+def normalize_wait_seconds(value: Any, default: float = 1.0, maximum: float = 10.0) -> float:
+    """Return a finite wait duration clamped to 0..maximum, or the default when invalid."""
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(seconds):
+        return default
+    return max(0.0, min(seconds, maximum))
+
+
 def normalize_instagram_user(value: Any) -> str:
     """Return a valid Instagram username, or an empty string when the value is unusable."""
     if not isinstance(value, str):

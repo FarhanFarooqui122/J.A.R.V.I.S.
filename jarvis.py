@@ -54,6 +54,7 @@ from action_utils import (
     normalize_text_input,
     normalize_volume_direction,
     normalize_volume_steps,
+    normalize_wait_seconds,
     normalize_web_url,
     quick_answer,
     should_refuse_typing,
@@ -321,11 +322,7 @@ def lock_screen(a):
 
 
 def wait(a):
-    try:
-        seconds = float(a.get("seconds", 1))
-    except (TypeError, ValueError):
-        seconds = 1
-    time.sleep(max(0.0, min(seconds, 10)))
+    time.sleep(normalize_wait_seconds(a.get("seconds")))
 
 
 WINDOW_ALIASES = {

@@ -441,7 +441,7 @@ Anything else — including questions about an event or another place ("what tim
 | `requirements-dev.txt` | `ruff>=0.6` for local checks and CI |
 | `pyproject.toml` | Tooling-only Ruff config (Python 3.12, line length 100); the app runs from source |
 | `.pre-commit-config.yaml` | Optional local hooks for Ruff and the unit tests |
-| `tests/` | Unit tests for `action_utils.py`, `doctor.py` and `hud.py` (72 tests) |
+| `tests/` | Unit tests for `action_utils.py`, `doctor.py` and `hud.py` (87 tests) |
 | `docs/` | Deep-dive guides: configuration, CLI, models, HUD, architecture, voice pipeline, troubleshooting, adding actions and action reference |
 | `.github/` | CI workflow, Dependabot config, pull-request template and bug/feature issue templates |
 | `CONTRIBUTING.md` | Contribution workflow and conventions |
@@ -491,16 +491,17 @@ the venv or Ruff is missing; otherwise it runs the same three checks as CI:
 3. `python -m unittest discover -s tests -v`
 
 Ruff is configured in `pyproject.toml` for Python 3.12 with a 100-character line limit and a conservative
-bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **72 tests** in
+bug-focused rule set (`E4`, `E7`, `E9`, `F63`, `F7`, `F82`). The unit suite currently has **87 tests** in
 three files:
 
 - `tests/test_action_utils.py` — JSON extraction, plan normalisation (including padded action names),
   URL/username/keys/direction validation (including unsafe-character, malformed-host and invalid-port
-  rejection), direct clock/date answers (including event/place deferral), protected-window matching, safe
-  app-name checks, booleans and integer coercion.
-- `tests/test_doctor.py` — module lookup, `espeak-ng` discovery and HUD port scanning.
-- `tests/test_hud.py` — event fan-out, stats collection with partial failures, HUD window lifecycle and
-  server shutdown/socket cleanup.
+  rejection), direct clock/date answers (including event/place deferral and apostrophe-less wording),
+  protected-window matching, safe app-name checks, booleans and integer coercion, search/text input
+  validation, and scroll/volume/wait payload bounds.
+- `tests/test_doctor.py` — module lookup, `espeak-ng` discovery, HUD page checks and HUD port scanning.
+- `tests/test_hud.py` — event fan-out, stats collection with partial failures, HUD window lifecycle,
+  repeated start and server shutdown/socket cleanup.
 
 Optional git hooks are defined in `.pre-commit-config.yaml`: after installing `pre-commit` separately and
 running `pre-commit install`, commits run `python -m ruff check .` and
