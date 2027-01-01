@@ -53,6 +53,7 @@ from action_utils import (
     normalize_search_query,
     normalize_text_input,
     normalize_volume_direction,
+    normalize_volume_steps,
     normalize_web_url,
     quick_answer,
     should_refuse_typing,
@@ -303,11 +304,7 @@ def volume(a):
     if d == "mute":
         pyautogui.press("volumemute")
         return
-    try:
-        steps = int(a.get("steps", 5))
-    except (TypeError, ValueError):
-        steps = 5
-    for _ in range(max(1, min(steps, 50))):
+    for _ in range(normalize_volume_steps(a.get("steps"))):
         pyautogui.press("volumeup" if d == "up" else "volumedown")
 
 

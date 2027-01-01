@@ -16,6 +16,7 @@ from action_utils import (
     normalize_search_query,
     normalize_text_input,
     normalize_volume_direction,
+    normalize_volume_steps,
     normalize_web_url,
     quick_answer,
     should_refuse_typing,
@@ -193,6 +194,19 @@ class NormalizeVolumeDirectionTests(unittest.TestCase):
     def test_rejects_unknown_directions(self):
         self.assertIsNone(normalize_volume_direction("sideways"))
         self.assertIsNone(normalize_volume_direction(""))
+
+
+class NormalizeVolumeStepsTests(unittest.TestCase):
+    def test_uses_default_and_clamps_steps(self):
+        self.assertEqual(normalize_volume_steps(None), 5)
+        self.assertEqual(normalize_volume_steps(" 3 "), 3)
+        self.assertEqual(normalize_volume_steps(0), 1)
+        self.assertEqual(normalize_volume_steps(-4), 1)
+        self.assertEqual(normalize_volume_steps(100), 50)
+
+    def test_rejects_invalid_types_without_overflow(self):
+        for value in (True, False, float("inf"), float("-inf"), float("nan"), "many", []):
+            self.assertEqual(normalize_volume_steps(value), 5, repr(value))
 
 
 class AsBoolTests(unittest.TestCase):

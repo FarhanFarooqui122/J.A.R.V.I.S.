@@ -43,6 +43,14 @@ def normalize_volume_direction(value: Any) -> str | None:
     return direction if direction in VOLUME_DIRECTIONS else None
 
 
+def normalize_volume_steps(value: Any, default: int = 5) -> int:
+    """Return volume key presses, clamped to 1-50 after rejecting invalid payloads."""
+    steps = coerce_int(value)
+    if steps is None:
+        steps = default
+    return max(1, min(steps, 50))
+
+
 def normalize_instagram_user(value: Any) -> str:
     """Return a valid Instagram username, or an empty string when the value is unusable."""
     if not isinstance(value, str):
