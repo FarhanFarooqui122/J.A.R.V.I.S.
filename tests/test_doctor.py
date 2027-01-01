@@ -56,5 +56,20 @@ class FreeHudPortsTests(unittest.TestCase):
             self.assertIn(port, doctor.HUD_PORTS)
 
 
+class CheckFilesTests(unittest.TestCase):
+    def test_directory_named_hud_html_is_reported_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "hud.html"
+            page.mkdir()
+            before = doctor.failures
+            try:
+                with patch.object(doctor, "HUD_PAGE", page), patch("builtins.print") as printed:
+                    doctor.check_files()
+                self.assertEqual(doctor.failures, before + 1)
+                printed.assert_any_call("  [FAIL] hud.html is missing next to doctor.py")
+            finally:
+                doctor.failures = before
+
+
 if __name__ == "__main__":
     unittest.main()

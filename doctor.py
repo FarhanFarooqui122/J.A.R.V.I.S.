@@ -156,7 +156,7 @@ def check_gpu() -> None:
 
 def check_files() -> None:
     print("\nFiles")
-    if HUD_PAGE.exists():
+    if HUD_PAGE.is_file():
         ok(f"{HUD_PAGE.name} is present")
     else:
         fail(f"{HUD_PAGE.name} is missing next to doctor.py")
